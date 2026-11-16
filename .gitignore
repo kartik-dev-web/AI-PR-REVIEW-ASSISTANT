@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment files hold secrets; only the example is tracked.
+.env
+.env.*
+!.env.example
+
+*.log
+.DS_Store
