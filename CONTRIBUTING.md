@@ -1,0 +1,49 @@
+# Contributing
+
+## Getting set up
+
+Follow the "Local development" section of the [README](README.md). Running
+`npm install` also installs the pre-commit hook.
+
+## Workflow
+
+1. Branch from `main`: `feat/<topic>`, `fix/<topic>`, or `chore/<topic>`.
+2. Make small commits, one logical change each.
+3. Open a pull request with a description of what changed and why.
+4. CI must pass before merging.
+
+## Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org):
+
+```
+feat(api): add webhook signature verification
+fix(web): keep filters when the list refreshes
+chore: bump dependencies
+```
+
+Use `feat` for new behaviour, `fix` for bug fixes, and `chore`, `docs`, `test`,
+`ci`, or `refactor` for everything else. The scope (`api`, `web`) is optional.
+
+## Checks
+
+The pre-commit hook lints and formats staged files. Before pushing, run the
+same checks CI runs:
+
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+```
+
+## Code conventions
+
+- TypeScript is strict; do not use `any`.
+- The API is layered: routes -> controllers -> services -> repositories.
+  Routes only wire things together, controllers handle HTTP, services hold
+  business logic, and repositories are the only code that talks to MongoDB.
+- Log through the shared pino logger, never `console`.
+- Each module starts with a short comment stating its job. Other comments
+  explain why, not what.
+- New logic comes with tests.
