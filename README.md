@@ -23,10 +23,10 @@ http://localhost:3000.
 
 ## Scripts
 
-| Command             | What it does                          |
-| ------------------- | ------------------------------------- |
-| `npm run dev`       | Start the API and the dashboard       |
-| `npm run lint`      | ESLint across the monorepo            |
-| `npm run typecheck` | TypeScript in every workspace         |
-| `npm test`          | Run all test suites                   |
-| `npm run format`    | Format the codebase with Prettier     |
+| Command             | What it does                      |
+| ------------------- | --------------------------------- |
+| `npm run dev`       | Start the API and the dashboard   |
+| `npm run lint`      | ESLint across the monorepo        |
+| `npm run typecheck` | TypeScript in every workspace     |
+| `npm test`          | Run all test suites               |
+| `npm run format`    | Format the codebase with Prettier |
