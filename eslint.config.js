@@ -2,6 +2,7 @@
 // the same rules. Type-aware linting is on because the rules that catch real
 // bugs (floating promises, unsafe any) need type information.
 import js from '@eslint/js';
+import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -31,6 +32,13 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  // Next.js rules apply to the dashboard only; `rootDir` tells the plugin where
+  // the app lives because ESLint runs from the repository root.
+  ...nextCoreWebVitals.map((config) => ({
+    ...config,
+    files: ['apps/web/**/*.{ts,tsx}'],
+    settings: { ...config.settings, next: { rootDir: 'apps/web' } },
+  })),
   {
     // Plain JS config files are not part of any tsconfig project.
     files: ['**/*.{js,mjs}'],
