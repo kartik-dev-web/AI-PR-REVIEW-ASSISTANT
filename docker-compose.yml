@@ -1,0 +1,29 @@
+# Local development dependencies only. The API and dashboard run on the host
+# (npm run dev) so code changes reload without rebuilding images.
+services:
+  redis:
+    image: redis:8-alpine
+    ports:
+      - '6379:6379'
+    # BullMQ requires that Redis never evicts keys, otherwise jobs can vanish.
+    command: ['redis-server', '--maxmemory-policy', 'noeviction']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mongo:
+    image: mongo:8
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  mongo-data:
