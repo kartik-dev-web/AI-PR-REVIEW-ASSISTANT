@@ -27,9 +27,17 @@ export default tseslint.config(
     rules: {
       'no-console': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
+      // Numbers in template strings are unambiguous; the rule's other checks
+      // (objects, undefined, unknown) stay on.
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       // A leading underscore marks a parameter that must exist for the
       // signature (e.g. Express error middleware) but is intentionally unused.
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // Destructuring with a rest element is the idiomatic way to drop a
+      // property, so its unused siblings are allowed.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
     },
   },
   // Next.js rules apply to the dashboard only; `rootDir` tells the plugin where

@@ -1,6 +1,6 @@
 # AI PR Review Assistant
 
-A GitHub App that reviews pull requests with Claude and shows the results in a
+A GitHub App that reviews pull requests with Google Gemini (free tier) and shows the results in a
 real-time dashboard.
 
 This project is under active development. Full documentation (architecture,
@@ -18,9 +18,13 @@ docker compose up -d
 npm run dev
 ```
 
-Before the first `npm run dev`, set `GITHUB_WEBHOOK_SECRET` in `.env`; the
-comment above it in the file shows how to generate one. `docker compose up -d`
-starts Redis and MongoDB.
+Before the first `npm run dev`, fill in the empty variables in `.env`; the
+comments in the file explain each one. `docker compose up -d` starts Redis and
+MongoDB. `npm run dev` starts three processes: the API, the review worker, and
+the dashboard.
+
+The worker needs a GitHub App (to read pull requests and post comments) and a
+free Gemini API key from Google AI Studio; `.env.example` explains both.
 
 The API listens on http://localhost:4000 and the dashboard on
 http://localhost:3000.

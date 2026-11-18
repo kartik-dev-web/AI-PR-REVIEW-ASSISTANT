@@ -10,6 +10,21 @@ const envSchema = z.object({
   REDIS_URL: z.string().regex(/^rediss?:\/\//, 'must be a redis:// connection string'),
   // A short secret makes the webhook signature guessable, so enforce a floor.
   GITHUB_WEBHOOK_SECRET: z.string().min(16, 'must be at least 16 characters'),
+  GITHUB_APP_ID: z
+    .string()
+    .regex(/^\d+$/, 'must be the numeric App ID from the GitHub App settings page')
+    .transform(Number),
+  // A path rather than the key itself: PEM files are multi-line, which is
+  // awkward in .env files, and hosts such as Render mount secrets as files.
+  GITHUB_APP_PRIVATE_KEY_PATH: z.string().min(1),
+  // Reviews run on Gemini's free tier through its OpenAI-compatible endpoint.
+  LLM_API_KEY: z.string().min(1),
+  LLM_BASE_URL: z.url().default('https://generativelanguage.googleapis.com/v1beta/openai/'),
+  // No default: Google retires and renames models often, so a baked-in name
+  // would break silently. List the current ones in Google AI Studio.
+  LLM_MODEL: z.string().min(1),
+  // Base delay for the first retry of a failed review job; doubles each attempt.
+  REVIEW_RETRY_BACKOFF_MS: z.coerce.number().int().min(1).default(5_000),
 });
 
 export type Env = z.infer<typeof envSchema>;
