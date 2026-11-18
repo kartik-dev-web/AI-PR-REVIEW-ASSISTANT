@@ -7,6 +7,8 @@ const REQUIRED = {
   GITHUB_WEBHOOK_SECRET: 'a-long-enough-secret',
   GITHUB_APP_ID: '12345',
   GITHUB_APP_PRIVATE_KEY_PATH: '/secrets/app.pem',
+  GITHUB_CLIENT_ID: 'Iv1.client',
+  GITHUB_CLIENT_SECRET: 'client-secret',
   LLM_API_KEY: 'llm-key',
   LLM_MODEL: 'some-model',
 };
@@ -19,6 +21,8 @@ describe('parseEnv', () => {
       NODE_ENV: 'development',
       PORT: 4000,
       LOG_LEVEL: 'info',
+      WEB_URL: 'http://localhost:3000',
+      TRUST_PROXY_HOPS: 1,
       LLM_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
       REVIEW_RETRY_BACKOFF_MS: 5000,
     });
@@ -54,6 +58,27 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...REQUIRED, GITHUB_APP_ID: 'Iv1.abc123' })).toThrow(
       /GITHUB_APP_ID: must be the numeric App ID/,
     );
+  });
+
+  it('removes a trailing slash from WEB_URL so redirect URLs join cleanly', () => {
+    expect(parseEnv({ ...REQUIRED, WEB_URL: 'https://app.example.com/' }).WEB_URL).toBe(
+      'https://app.example.com',
+    );
+  });
+
+  it('accepts zero proxies for clients that reach the API directly', () => {
+    expect(parseEnv({ ...REQUIRED, TRUST_PROXY_HOPS: '0' }).TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('rejects a proxy count that is negative or implausibly large', () => {
+    expect(() => parseEnv({ ...REQUIRED, TRUST_PROXY_HOPS: '-1' })).toThrow(/TRUST_PROXY_HOPS/);
+    expect(() => parseEnv({ ...REQUIRED, TRUST_PROXY_HOPS: '50' })).toThrow(/TRUST_PROXY_HOPS/);
+  });
+
+  it('requires the GitHub App OAuth credentials', () => {
+    const { GITHUB_CLIENT_ID: _id, GITHUB_CLIENT_SECRET: _secret, ...withoutOauth } = REQUIRED;
+
+    expect(() => parseEnv(withoutOauth)).toThrow(/GITHUB_CLIENT_ID[\s\S]*GITHUB_CLIENT_SECRET/);
   });
 
   it('requires a model name instead of guessing one', () => {
