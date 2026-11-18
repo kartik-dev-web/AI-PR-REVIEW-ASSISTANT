@@ -25,6 +25,14 @@ export async function enqueueReview(reviewId: string): Promise<void> {
   await reviewQueue.add('review', { reviewId }, { jobId: reviewId });
 }
 
+// Queues a review again after it failed. The failed job still owns the job ID
+// in Redis, which would turn `add` into a no-op, so it is removed first.
+export async function requeueReview(reviewId: string): Promise<void> {
+  const failedJob = await reviewQueue.getJob(reviewId);
+  await failedJob?.remove();
+  await enqueueReview(reviewId);
+}
+
 export async function closeReviewQueue(): Promise<void> {
   await reviewQueue.close();
 }
