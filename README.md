@@ -18,9 +18,14 @@ docker compose up -d
 npm run dev
 ```
 
-Before the first `npm run dev`, set `GITHUB_WEBHOOK_SECRET` in `.env`; the
-comment above it in the file shows how to generate one. `docker compose up -d`
-starts Redis and MongoDB.
+Before the first `npm run dev`, fill in the empty variables in `.env`; the
+comments in the file explain each one. `docker compose up -d` starts Redis and
+MongoDB. `npm run dev` starts three processes: the API, the review worker, and
+the dashboard.
+
+The worker needs a GitHub App (to read pull requests and post comments) and an
+LLM key. Any provider with an OpenAI-style API works, including free tiers such
+as Google's Gemini; see `LLM_PROVIDER` in `.env.example`.
 
 The API listens on http://localhost:4000 and the dashboard on
 http://localhost:3000.
