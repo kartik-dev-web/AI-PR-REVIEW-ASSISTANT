@@ -16,8 +16,8 @@ export default defineConfig({
       // only need to pass validation.
       GITHUB_APP_ID: '12345',
       GITHUB_APP_PRIVATE_KEY_PATH: 'unused-in-tests.pem',
-      LLM_PROVIDER: 'anthropic',
       LLM_API_KEY: 'test-llm-key',
+      LLM_MODEL: 'test-model',
       // Short so tests that exercise retries do not wait seconds per attempt.
       REVIEW_RETRY_BACKOFF_MS: '20',
     },

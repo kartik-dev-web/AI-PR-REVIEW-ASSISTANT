@@ -1,5 +1,6 @@
-// The one capability the review pipeline needs from a language model. Each
-// provider implements it, so swapping providers never touches the pipeline.
+// The one capability the review pipeline needs from a language model. The
+// pipeline depends on this interface rather than on a concrete client, which
+// is what lets tests substitute a fake.
 export interface LlmRequest {
   system: string;
   user: string;

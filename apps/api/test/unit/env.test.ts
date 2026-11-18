@@ -8,12 +8,6 @@ const REQUIRED = {
   GITHUB_APP_ID: '12345',
   GITHUB_APP_PRIVATE_KEY_PATH: '/secrets/app.pem',
   LLM_API_KEY: 'llm-key',
-};
-
-const OPENAI_COMPATIBLE = {
-  ...REQUIRED,
-  LLM_PROVIDER: 'openai-compatible',
-  LLM_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
   LLM_MODEL: 'some-model',
 };
 
@@ -25,8 +19,7 @@ describe('parseEnv', () => {
       NODE_ENV: 'development',
       PORT: 4000,
       LOG_LEVEL: 'info',
-      LLM_PROVIDER: 'anthropic',
-      LLM_MODEL: 'claude-sonnet-5-5',
+      LLM_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
       REVIEW_RETRY_BACKOFF_MS: 5000,
     });
   });
@@ -41,7 +34,7 @@ describe('parseEnv', () => {
 
   it('names every missing required variable in the error message', () => {
     expect(() => parseEnv({})).toThrow(
-      /MONGODB_URI[\s\S]*REDIS_URL[\s\S]*GITHUB_WEBHOOK_SECRET[\s\S]*GITHUB_APP_ID/,
+      /MONGODB_URI[\s\S]*REDIS_URL[\s\S]*GITHUB_WEBHOOK_SECRET[\s\S]*GITHUB_APP_ID[\s\S]*LLM_API_KEY[\s\S]*LLM_MODEL/,
     );
   });
 
@@ -63,37 +56,19 @@ describe('parseEnv', () => {
     );
   });
 
-  it('lets the Anthropic model be overridden', () => {
-    expect(parseEnv({ ...REQUIRED, LLM_MODEL: 'claude-haiku-5-5' }).LLM_MODEL).toBe(
-      'claude-haiku-5-5',
-    );
+  it('requires a model name instead of guessing one', () => {
+    const { LLM_MODEL: _omitted, ...withoutModel } = REQUIRED;
+
+    expect(() => parseEnv(withoutModel)).toThrow(/LLM_MODEL/);
   });
 
-  describe('with the openai-compatible provider', () => {
-    it('accepts a base URL and model', () => {
-      const env = parseEnv(OPENAI_COMPATIBLE);
+  it('lets the LLM endpoint be overridden for another OpenAI-compatible provider', () => {
+    const env = parseEnv({ ...REQUIRED, LLM_BASE_URL: 'https://api.groq.com/openai/v1' });
 
-      expect(env).toMatchObject({ LLM_PROVIDER: 'openai-compatible', LLM_MODEL: 'some-model' });
-    });
-
-    it('requires a base URL and a model', () => {
-      const { LLM_BASE_URL: _url, LLM_MODEL: _model, ...incomplete } = OPENAI_COMPATIBLE;
-
-      expect(() => parseEnv(incomplete)).toThrow(
-        /LLM_BASE_URL[\s\S]*LLM_MODEL|LLM_MODEL[\s\S]*LLM_BASE_URL/,
-      );
-    });
-
-    it('rejects a base URL that is not a URL', () => {
-      expect(() => parseEnv({ ...OPENAI_COMPATIBLE, LLM_BASE_URL: 'not-a-url' })).toThrow(
-        /LLM_BASE_URL/,
-      );
-    });
+    expect(env.LLM_BASE_URL).toBe('https://api.groq.com/openai/v1');
   });
 
-  it('rejects an unknown provider', () => {
-    expect(() => parseEnv({ ...REQUIRED, LLM_PROVIDER: 'carrier-pigeon' })).toThrow(
-      InvalidEnvError,
-    );
+  it('rejects an LLM endpoint that is not a URL', () => {
+    expect(() => parseEnv({ ...REQUIRED, LLM_BASE_URL: 'not-a-url' })).toThrow(/LLM_BASE_URL/);
   });
 });

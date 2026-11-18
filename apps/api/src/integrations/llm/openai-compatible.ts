@@ -1,5 +1,5 @@
-// LLM client for any provider that implements the OpenAI chat completions
-// API, such as Gemini, Groq or OpenRouter. Used for free-tier development.
+// LLM client for Gemini's OpenAI-compatible chat completions API. Any provider
+// that speaks the same protocol (Groq, OpenRouter) works by changing the base URL.
 import { z } from 'zod';
 import { LlmOutputError, llmRequestError } from '../../errors/review-errors.js';
 import { LLM_TIMEOUT_MS, type LlmClient } from './types.js';

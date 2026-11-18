@@ -1,7 +1,7 @@
 // Worker entrypoint: runs review jobs from the queue until asked to stop.
 import { env } from './config/index.js';
 import { createGithubClient } from './integrations/github.js';
-import { createLlmClient } from './integrations/llm/index.js';
+import { createOpenAiCompatibleClient } from './integrations/llm/openai-compatible.js';
 import { logger } from './lib/logger.js';
 import { connectMongo, disconnectMongo } from './lib/mongo.js';
 import { onShutdown } from './lib/shutdown.js';
@@ -19,10 +19,14 @@ const service = createReviewService({
     appId: env.GITHUB_APP_ID,
     privateKeyPath: env.GITHUB_APP_PRIVATE_KEY_PATH,
   }),
-  llm: createLlmClient(env),
+  llm: createOpenAiCompatibleClient({
+    baseUrl: env.LLM_BASE_URL,
+    apiKey: env.LLM_API_KEY,
+    model: env.LLM_MODEL,
+  }),
 });
 const worker = startReviewWorker(service);
-logger.info({ provider: env.LLM_PROVIDER, model: env.LLM_MODEL }, 'Review worker started');
+logger.info({ model: env.LLM_MODEL }, 'Review worker started');
 
 onShutdown(async () => {
   // close() waits for jobs that are running before it resolves.
