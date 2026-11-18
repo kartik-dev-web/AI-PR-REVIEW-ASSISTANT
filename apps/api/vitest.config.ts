@@ -12,6 +12,14 @@ export default defineConfig({
       MONGODB_URI: 'mongodb://localhost:27017/pr-review-test',
       REDIS_URL: 'redis://localhost:6379/1',
       GITHUB_WEBHOOK_SECRET: 'test-webhook-secret',
+      // The GitHub and LLM clients are replaced by fakes in tests, so these
+      // only need to pass validation.
+      GITHUB_APP_ID: '12345',
+      GITHUB_APP_PRIVATE_KEY_PATH: 'unused-in-tests.pem',
+      LLM_PROVIDER: 'anthropic',
+      LLM_API_KEY: 'test-llm-key',
+      // Short so tests that exercise retries do not wait seconds per attempt.
+      REVIEW_RETRY_BACKOFF_MS: '20',
     },
     projects: [
       {
