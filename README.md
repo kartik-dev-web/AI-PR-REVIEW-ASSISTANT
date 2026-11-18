@@ -27,7 +27,10 @@ The worker needs a GitHub App (to read pull requests and post comments) and a
 free Gemini API key from Google AI Studio; `.env.example` explains both.
 
 The API listens on http://localhost:4000 and the dashboard on
-http://localhost:3000.
+http://localhost:3000. The dashboard forwards `/api/*` to the API, so the login
+cookie stays on one origin. Until the dashboard UI exists, you can sign in by
+opening http://localhost:3000/api/auth/github/login, then look at
+`/api/me`, `/api/reviews` and `/api/stats`.
 
 ## Scripts
 
