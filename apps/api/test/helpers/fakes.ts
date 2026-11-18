@@ -9,6 +9,7 @@ import type {
 } from '../../src/integrations/github.js';
 import type { LlmClient } from '../../src/integrations/llm/types.js';
 import { ReviewModel } from '../../src/models/review.model.js';
+import { reviewQueue } from '../../src/queue/review.queue.js';
 
 export const DEFAULT_SHA = 'a1b2c3d4e5f6';
 
@@ -94,6 +95,18 @@ export async function waitForReview(
         `Timed out waiting for status "${status}"; review is ${JSON.stringify(review)}`,
       );
     }
+    await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+  }
+}
+
+// A job moves to its final state a moment after the review document does, so a
+// test that touches the job must wait for it.
+export async function waitForJobState(reviewId: string, state: string): Promise<void> {
+  const deadline = Date.now() + WAIT_TIMEOUT_MS;
+  for (;;) {
+    const job = await reviewQueue.getJob(reviewId);
+    if ((await job?.getState()) === state) return;
+    if (Date.now() > deadline) throw new Error(`Timed out waiting for job state "${state}"`);
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
   }
 }

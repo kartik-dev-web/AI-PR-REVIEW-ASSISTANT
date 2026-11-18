@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createTestApp } from '../helpers/api.js';
 import { ReviewModel } from '../../src/models/review.model.js';
 import { reviewQueue } from '../../src/queue/review.queue.js';
 import { deliverWebhook, pullRequestEvent } from '../helpers/github-webhook.js';
 
-const app = createApp();
+const app = createTestApp();
 
 async function queuedReviewIds(): Promise<string[]> {
   const jobs = await reviewQueue.getJobs(['waiting']);

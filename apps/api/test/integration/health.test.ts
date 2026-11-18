@@ -1,8 +1,8 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createTestApp } from '../helpers/api.js';
 
-const app = createApp();
+const app = createTestApp();
 
 describe('GET /health', () => {
   it('reports that the service is up', async () => {

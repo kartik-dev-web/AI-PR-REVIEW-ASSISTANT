@@ -2,7 +2,7 @@
 // with GitHub and the LLM faked.
 import type { Worker } from 'bullmq';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createTestApp } from '../helpers/api.js';
 import { PermanentReviewError } from '../../src/errors/review-errors.js';
 import type { GithubClient } from '../../src/integrations/github.js';
 import type { LlmClient } from '../../src/integrations/llm/types.js';
@@ -19,7 +19,7 @@ import {
 } from '../helpers/fakes.js';
 import { deliverWebhook, pullRequestEvent } from '../helpers/github-webhook.js';
 
-const app = createApp();
+const app = createTestApp();
 let worker: Worker | undefined;
 
 function runWorker(github: GithubClient, llm: LlmClient): void {
