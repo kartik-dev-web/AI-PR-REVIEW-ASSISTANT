@@ -18,15 +18,20 @@ docker compose up -d
 npm run dev
 ```
 
+Before the first `npm run dev`, set `GITHUB_WEBHOOK_SECRET` in `.env`; the
+comment above it in the file shows how to generate one. `docker compose up -d`
+starts Redis and MongoDB.
+
 The API listens on http://localhost:4000 and the dashboard on
 http://localhost:3000.
 
 ## Scripts
 
-| Command             | What it does                      |
-| ------------------- | --------------------------------- |
-| `npm run dev`       | Start the API and the dashboard   |
-| `npm run lint`      | ESLint across the monorepo        |
-| `npm run typecheck` | TypeScript in every workspace     |
-| `npm test`          | Run all test suites               |
-| `npm run format`    | Format the codebase with Prettier |
+| Command             | What it does                                 |
+| ------------------- | -------------------------------------------- |
+| `npm run dev`       | Start the API and the dashboard              |
+| `npm run lint`      | ESLint across the monorepo                   |
+| `npm run typecheck` | TypeScript in every workspace                |
+| `npm test`          | Run all tests (needs `docker compose up -d`) |
+| `npm run test:unit` | Unit tests only, no services needed          |
+| `npm run format`    | Format the codebase with Prettier            |

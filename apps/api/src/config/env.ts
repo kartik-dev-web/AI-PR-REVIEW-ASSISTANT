@@ -6,6 +6,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must be a mongodb:// connection string'),
+  REDIS_URL: z.string().regex(/^rediss?:\/\//, 'must be a redis:// connection string'),
+  // A short secret makes the webhook signature guessable, so enforce a floor.
+  GITHUB_WEBHOOK_SECRET: z.string().min(16, 'must be at least 16 characters'),
 });
 
 export type Env = z.infer<typeof envSchema>;
