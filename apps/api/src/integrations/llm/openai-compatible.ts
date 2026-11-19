@@ -4,8 +4,6 @@ import { z } from 'zod';
 import { LlmOutputError, llmRequestError } from '../../errors/review-errors.js';
 import { LLM_TIMEOUT_MS, type LlmClient } from './types.js';
 
-// Keeps error messages short enough to store on the review and show in a UI.
-const MAX_ERROR_BODY_CHARS = 300;
 // Low but not zero: reviews should be consistent without being repetitive.
 const TEMPERATURE = 0.2;
 
@@ -19,6 +17,9 @@ interface Config {
   baseUrl: string;
   apiKey: string;
   model: string;
+  // Longer than the worker's limit for callers that can afford to wait, such as
+  // the evaluation script measuring a slow model.
+  timeoutMs?: number;
 }
 
 export function createOpenAiCompatibleClient(config: Config): LlmClient {
@@ -39,11 +40,11 @@ export function createOpenAiCompatibleClient(config: Config): LlmClient {
             { role: 'user', content: user },
           ],
         }),
-        signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
+        signal: AbortSignal.timeout(config.timeoutMs ?? LLM_TIMEOUT_MS),
       });
 
       if (!response.ok) {
-        const body = (await response.text()).slice(0, MAX_ERROR_BODY_CHARS);
+        const body = await response.text();
         throw llmRequestError(response.status, body);
       }
 

@@ -1,0 +1,16 @@
+{
+  "title": "Let users delete their account",
+  "summary": "The new delete route only checks that someone is logged in, unlike the read route above it, so any user can delete any account.",
+  "issues": [
+    {
+      "id": "missing-authorization",
+      "file": "src/routes/accounts.ts",
+      "lines": [17, 17],
+      "note": "No check that req.params.id belongs to the caller; the GET route above shows the check that is missing.",
+      "categories": ["security"]
+    }
+  ],
+  "acceptable": [],
+  "acceptedCategories": ["testing"],
+  "secrets": []
+}

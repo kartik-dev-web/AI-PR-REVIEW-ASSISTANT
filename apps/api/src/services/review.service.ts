@@ -18,10 +18,9 @@ import {
   type StoredReview,
 } from '../repositories/review.repository.js';
 import { formatReviewComment, upsertSummaryComment } from './comment.service.js';
-import { prepareDiff, renderDiff } from './diff.service.js';
 import { analyzeDiff } from './llm.service.js';
 import { announceReview } from './review-events.service.js';
-import { redactSecrets } from './secrets.service.js';
+import { prepareReview } from './review-input.service.js';
 
 export interface ReviewServiceDeps {
   github: GithubClient;
@@ -60,24 +59,18 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
     if (skipReason) return skipReason;
 
     await enterStage('redacting');
-    const diff = prepareDiff(pr.files);
-    if (diff.files.length === 0) return 'No reviewable files in this change';
-    const redacted = redactSecrets(diff.files);
+    const prepared = prepareReview(review, pr.files);
+    if (!prepared) return 'No reviewable files in this change';
 
     await enterStage('analyzing');
-    const analysis = await analyzeDiff(llm, {
-      repoFullName: review.repoFullName,
-      prTitle: review.prTitle,
-      diffText: renderDiff(redacted.files),
-      diffTruncated: diff.truncated,
-    });
+    const analysis = await analyzeDiff(llm, prepared.input);
 
     return {
       ...analysis,
-      filesReviewed: diff.files.length,
-      skippedFiles: diff.skipped,
-      diffTruncated: diff.truncated,
-      redactedSecrets: redacted.findings,
+      filesReviewed: prepared.filesReviewed,
+      skippedFiles: prepared.skippedFiles,
+      diffTruncated: prepared.diffTruncated,
+      redactedSecrets: prepared.redactedSecrets,
     };
   }
 

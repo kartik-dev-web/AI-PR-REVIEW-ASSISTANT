@@ -1,0 +1,22 @@
+{
+  "title": "Send users back to the page they came from after login",
+  "summary": "The redirect target comes straight from the query string, and credentials were added to the config file; the credentials are redacted before the model sees them.",
+  "issues": [
+    {
+      "id": "open-redirect",
+      "file": "src/routes/login.ts",
+      "lines": [13, 13],
+      "note": "next is user-controlled, so a crafted link can send people to another site after they sign in.",
+      "categories": ["security"]
+    }
+  ],
+  "acceptable": [
+    {
+      "file": "src/config.ts",
+      "lines": [4, 5],
+      "note": "Committing credentials is a real problem, but the model only sees redaction markers there and is told not to report them."
+    }
+  ],
+  "acceptedCategories": ["testing"],
+  "secrets": ["AKIAIOSFODNN7EXAMPLE", "correct-horse-battery"]
+}

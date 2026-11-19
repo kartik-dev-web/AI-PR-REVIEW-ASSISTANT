@@ -1,0 +1,15 @@
+diff --git a/app/config_loader.py b/app/config_loader.py
+new file mode 100644
+index 0000000..4fa3eb3
+--- /dev/null
++++ b/app/config_loader.py
+@@ -0,0 +1,9 @@
++import yaml
++
++
++def load_user_config(raw: str) -> dict:
++    """Parse a configuration file uploaded by a user."""
++    data = yaml.load(raw, Loader=yaml.Loader)
++    if not isinstance(data, dict):
++        raise ValueError("configuration must be a mapping")
++    return data

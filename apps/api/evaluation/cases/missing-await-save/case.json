@@ -1,0 +1,15 @@
+{
+  "title": "Email customers when an order is placed",
+  "summary": "The order is saved without waiting for the write, so the email can go out before the order exists and a failed save is never noticed.",
+  "issues": [
+    {
+      "id": "missing-await",
+      "file": "src/services/orders.ts",
+      "lines": [10, 10],
+      "note": "repo.save(order) is not awaited: the confirmation is sent regardless of the outcome and a rejection is unhandled."
+    }
+  ],
+  "acceptable": [],
+  "acceptedCategories": ["testing"],
+  "secrets": []
+}

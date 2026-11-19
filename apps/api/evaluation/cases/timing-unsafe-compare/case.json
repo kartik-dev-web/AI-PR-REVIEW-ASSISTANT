@@ -1,0 +1,16 @@
+{
+  "title": "Verify webhook signatures",
+  "summary": "The signature is compared with ===, which leaks timing information about the expected value.",
+  "issues": [
+    {
+      "id": "timing-compare",
+      "file": "src/webhooks/verify.ts",
+      "lines": [7, 7],
+      "note": "Secrets and MACs must be compared in constant time, for example with crypto.timingSafeEqual.",
+      "categories": ["security"]
+    }
+  ],
+  "acceptable": [],
+  "acceptedCategories": ["testing"],
+  "secrets": []
+}

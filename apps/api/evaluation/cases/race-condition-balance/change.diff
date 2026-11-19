@@ -1,0 +1,19 @@
+diff --git a/src/services/wallet.ts b/src/services/wallet.ts
+index d6d7870..204ba3c 100644
+--- a/src/services/wallet.ts
++++ b/src/services/wallet.ts
+@@ -4,3 +4,14 @@ import { InsufficientFundsError } from '../errors.js';
+ export async function deposit(db: Db, accountId: string, amount: number): Promise<void> {
+   await db.accounts.updateOne({ id: accountId }, { $inc: { balance: amount } });
+ }
++
++export async function withdraw(db: Db, accountId: string, amount: number): Promise<void> {
++  const account = await db.accounts.findOne({ id: accountId });
++  if (!account || account.balance < amount) {
++    throw new InsufficientFundsError(accountId);
++  }
++  await db.accounts.updateOne(
++    { id: accountId },
++    { $set: { balance: account.balance - amount } },
++  );
++}

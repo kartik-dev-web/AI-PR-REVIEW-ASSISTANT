@@ -1,0 +1,21 @@
+diff --git a/src/jobs/import-users.ts b/src/jobs/import-users.ts
+new file mode 100644
+index 0000000..279bc0e
+--- /dev/null
++++ b/src/jobs/import-users.ts
+@@ -0,0 +1,15 @@
++import type { Db } from '../db.js';
++import { toUser, type CsvRow } from './to-user.js';
++
++export async function importUsers(db: Db, rows: CsvRow[]): Promise<{ imported: number }> {
++  let imported = 0;
++  for (const row of rows) {
++    try {
++      await db.users.insertOne(toUser(row));
++      imported += 1;
++    } catch {
++      // Skip rows that cannot be saved.
++    }
++  }
++  return { imported };
++}

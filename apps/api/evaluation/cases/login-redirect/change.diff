@@ -1,0 +1,22 @@
+diff --git a/src/config.ts b/src/config.ts
+index e66b019..baf1c03 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -1,3 +1,6 @@
+ export const config = {
+   port: Number(process.env.PORT ?? 3000),
++  // Used for the nightly export to S3.
++  exportAccessKeyId: 'AKIAIOSFODNN7EXAMPLE',
++  adminPassword: 'correct-horse-battery',
+ };
+diff --git a/src/routes/login.ts b/src/routes/login.ts
+index 699acc2..78b3e90 100644
+--- a/src/routes/login.ts
++++ b/src/routes/login.ts
+@@ -10,5 +10,5 @@ loginRouter.post('/login', async (req, res) => {
+     return;
+   }
+   req.session.userId = user.id;
+-  res.redirect('/');
++  res.redirect(String(req.query.next ?? '/'));
+ });

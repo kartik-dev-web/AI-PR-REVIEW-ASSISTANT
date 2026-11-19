@@ -1,0 +1,20 @@
+diff --git a/src/routes/products.ts b/src/routes/products.ts
+index 03c28f2..374c9c0 100644
+--- a/src/routes/products.ts
++++ b/src/routes/products.ts
+@@ -7,3 +7,15 @@ productsRouter.get('/', async (_req, res) => {
+   const { rows } = await db.query('SELECT id, name, price FROM products ORDER BY name LIMIT 50');
+   res.json(rows);
+ });
++
++productsRouter.get('/search', async (req, res) => {
++  const term = String(req.query.q ?? '').trim();
++  if (term.length === 0) {
++    res.status(400).json({ error: 'q is required' });
++    return;
++  }
++
++  const sql = `SELECT id, name, price FROM products WHERE name ILIKE '%${term}%' ORDER BY name LIMIT 50`;
++  const { rows } = await db.query(sql);
++  res.json(rows);
++});

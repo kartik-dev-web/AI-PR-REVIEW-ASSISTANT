@@ -1,0 +1,7 @@
+{
+  "title": "Add tests for slugify",
+  "summary": "Only tests for an existing function. They are correct and cover the main cases; nothing to report.",
+  "issues": [],
+  "acceptable": [],
+  "secrets": []
+}

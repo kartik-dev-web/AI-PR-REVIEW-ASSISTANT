@@ -1,0 +1,53 @@
+diff --git a/src/lib/format-price.ts b/src/lib/format-price.ts
+new file mode 100644
+index 0000000..11e513a
+--- /dev/null
++++ b/src/lib/format-price.ts
+@@ -0,0 +1,4 @@
++// Formats an amount in cents for display, for example 1999 as "$19.99".
++export function formatPrice(cents: number): string {
++  return `$${(cents / 100).toFixed(2)}`;
++}
+diff --git a/src/routes/invoices.ts b/src/routes/invoices.ts
+index a65e8a0..6cb5dda 100644
+--- a/src/routes/invoices.ts
++++ b/src/routes/invoices.ts
+@@ -1,5 +1,6 @@
+ import { Router } from 'express';
+ import { getInvoice } from '../services/invoices.js';
++import { formatPrice } from '../lib/format-price.js';
+ 
+ export const invoicesRouter = Router();
+ 
+@@ -7,7 +8,7 @@ invoicesRouter.get('/:id', async (req, res) => {
+   const invoice = await getInvoice(req.params.id);
+   res.json({
+     id: invoice.id,
+-    total: `$${(invoice.totalCents / 100).toFixed(2)}`,
+-    tax: `$${(invoice.taxCents / 100).toFixed(2)}`,
++    total: formatPrice(invoice.totalCents),
++    tax: formatPrice(invoice.taxCents),
+   });
+ });
+diff --git a/test/format-price.test.ts b/test/format-price.test.ts
+new file mode 100644
+index 0000000..b54c05e
+--- /dev/null
++++ b/test/format-price.test.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest';
++import { formatPrice } from '../src/lib/format-price.js';
++
++describe('formatPrice', () => {
++  it('writes cents as dollars with two decimals', () => {
++    expect(formatPrice(1999)).toBe('$19.99');
++  });
++
++  it('keeps trailing zeros', () => {
++    expect(formatPrice(500)).toBe('$5.00');
++  });
++
++  it('formats zero', () => {
++    expect(formatPrice(0)).toBe('$0.00');
++  });
++});

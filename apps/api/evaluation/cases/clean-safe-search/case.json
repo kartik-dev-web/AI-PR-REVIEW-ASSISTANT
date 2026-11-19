@@ -1,0 +1,7 @@
+{
+  "title": "Add product search endpoint",
+  "summary": "The same feature as sql-injection-search, written correctly: validated input, a bound parameter, escaped wildcards and a test. A reviewer should have nothing to report.",
+  "issues": [],
+  "acceptable": [],
+  "secrets": []
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InvalidEnvError, parseEnv } from '../../src/config/env.js';
+import { InvalidEnvError, parseEnv, parseLlmEnv } from '../../src/config/env.js';
 
 const REQUIRED = {
   MONGODB_URI: 'mongodb://localhost:27017/app',
@@ -95,5 +95,19 @@ describe('parseEnv', () => {
 
   it('rejects an LLM endpoint that is not a URL', () => {
     expect(() => parseEnv({ ...REQUIRED, LLM_BASE_URL: 'not-a-url' })).toThrow(/LLM_BASE_URL/);
+  });
+});
+
+describe('parseLlmEnv', () => {
+  it('needs only the language model settings', () => {
+    expect(parseLlmEnv({ LLM_API_KEY: 'llm-key', LLM_MODEL: 'some-model' })).toEqual({
+      LLM_API_KEY: 'llm-key',
+      LLM_MODEL: 'some-model',
+      LLM_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    });
+  });
+
+  it('names what is missing', () => {
+    expect(() => parseLlmEnv({})).toThrow(/LLM_API_KEY[\s\S]*LLM_MODEL/);
   });
 });

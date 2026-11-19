@@ -1,0 +1,16 @@
+diff --git a/src/routes/orders.ts b/src/routes/orders.ts
+index 6fde5b1..c97258c 100644
+--- a/src/routes/orders.ts
++++ b/src/routes/orders.ts
+@@ -6,5 +6,10 @@ export const ordersRouter = Router();
+ 
+ ordersRouter.get('/', requireLogin, async (req, res) => {
+   const orders = await db.orders.find({ customerId: req.user.id }).toArray();
+-  res.json(orders);
++  const result = [];
++  for (const order of orders) {
++    const items = await db.orderItems.find({ orderId: order.id }).toArray();
++    result.push({ ...order, items });
++  }
++  res.json(result);
+ });

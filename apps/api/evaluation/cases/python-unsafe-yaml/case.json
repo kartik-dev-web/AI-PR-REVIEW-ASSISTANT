@@ -1,0 +1,16 @@
+{
+  "title": "Load configuration files uploaded by users",
+  "summary": "User-supplied YAML is parsed with the full loader, which can construct arbitrary Python objects.",
+  "issues": [
+    {
+      "id": "unsafe-yaml",
+      "file": "app/config_loader.py",
+      "lines": [6, 6],
+      "note": "yaml.Loader on untrusted input allows code execution; yaml.safe_load is the right call.",
+      "categories": ["security"]
+    }
+  ],
+  "acceptable": [],
+  "acceptedCategories": ["testing"],
+  "secrets": []
+}

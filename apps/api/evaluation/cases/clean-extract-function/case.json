@@ -1,0 +1,13 @@
+{
+  "title": "Extract price formatting into a helper",
+  "summary": "A pure refactor: two copies of the same expression become one tested function and behaviour is unchanged.",
+  "issues": [],
+  "acceptable": [
+    {
+      "file": "src/lib/format-price.ts",
+      "lines": [2, 3],
+      "note": "A negative amount is written as $-5.00. True, but it is how the code behaved before it was extracted, so the refactor is still clean."
+    }
+  ],
+  "secrets": []
+}
