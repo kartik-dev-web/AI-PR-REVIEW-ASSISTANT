@@ -58,6 +58,14 @@ the SIL Open Font License) and makes no requests to font servers. Colours follow
 the system light or dark setting, and motion is reduced when the system asks for
 that.
 
+## Evaluating the reviewer
+
+`npm run evaluate` runs the review pipeline on sixteen known pull requests
+(eleven with planted defects, five clean) and reports how many of the findings
+are valid and how many known problems were found. It needs only the `LLM_*`
+settings and spends one request per case, which matters on a free tier. See
+[apps/api/evaluation/README.md](apps/api/evaluation/README.md).
+
 ## Scripts
 
 | Command             | What it does                                 |
