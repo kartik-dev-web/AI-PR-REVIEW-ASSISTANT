@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
+    // Shared fakes would otherwise carry call counts from one test to the next.
+    clearMocks: true,
     // The config module validates process.env on import, so tests need a
     // known environment before any source file loads. Integration tests use
     // their own database and Redis DB index to stay clear of development data.
@@ -16,6 +18,8 @@ export default defineConfig({
       // only need to pass validation.
       GITHUB_APP_ID: '12345',
       GITHUB_APP_PRIVATE_KEY_PATH: 'unused-in-tests.pem',
+      GITHUB_CLIENT_ID: 'test-client-id',
+      GITHUB_CLIENT_SECRET: 'test-client-secret',
       LLM_API_KEY: 'test-llm-key',
       LLM_MODEL: 'test-model',
       // Short so tests that exercise retries do not wait seconds per attempt.

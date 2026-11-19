@@ -17,6 +17,22 @@ const envSchema = z.object({
   // A path rather than the key itself: PEM files are multi-line, which is
   // awkward in .env files, and hosts such as Render mount secrets as files.
   GITHUB_APP_PRIVATE_KEY_PATH: z.string().min(1),
+  // How many reverse proxies sit in front of the API. Rate limits are applied
+  // per client address, and behind a proxy the real address is only in the
+  // X-Forwarded-For header, which Express trusts for exactly this many hops.
+  // Too high lets clients spoof their address; too low makes everyone share
+  // the proxy's address. 1 suits the dashboard's /api proxy or one host proxy.
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  // The GitHub App's OAuth credentials, used to log dashboard users in.
+  GITHUB_CLIENT_ID: z.string().min(1),
+  GITHUB_CLIENT_SECRET: z.string().min(1),
+  // Where the dashboard is served. Login redirects back here, and the OAuth
+  // callback URL registered on the GitHub App is `${WEB_URL}/api/auth/github/callback`
+  // because the dashboard proxies /api to this server.
+  WEB_URL: z
+    .url()
+    .default('http://localhost:3000')
+    .transform((url) => url.replace(/\/+$/, '')),
   // Reviews run on Gemini's free tier through its OpenAI-compatible endpoint.
   LLM_API_KEY: z.string().min(1),
   LLM_BASE_URL: z.url().default('https://generativelanguage.googleapis.com/v1beta/openai/'),
