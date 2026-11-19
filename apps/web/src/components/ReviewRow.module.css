@@ -1,0 +1,219 @@
+.row {
+  --ribbon: var(--line-strong);
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s ease;
+}
+
+.row:hover {
+  border-color: var(--line-strong);
+}
+
+/* The coloured edge says the most important thing about a review at a glance. */
+.row::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--ribbon);
+}
+
+.ribbonLow {
+  --ribbon: var(--low-fg);
+}
+
+.ribbonMedium {
+  --ribbon: var(--medium-fg);
+}
+
+.ribbonHigh {
+  --ribbon: var(--high-fg);
+}
+
+.ribbonWorking {
+  --ribbon: var(--flow);
+}
+
+.ribbonWorking::before {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 16px;
+  padding: 14px 16px 14px 22px;
+}
+
+.title {
+  min-width: 0;
+}
+
+.heading {
+  font-size: 18px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.heading a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.heading a:hover {
+  color: var(--flow);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.meta {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.score {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.score small {
+  margin-left: 2px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.toggle {
+  justify-self: start;
+}
+
+/* Where a review is in the pipeline, or where it stopped. */
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 16px 14px 22px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--high-bg);
+  color: var(--high-fg);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+.noticeRetry {
+  background: var(--medium-bg);
+  color: var(--medium-fg);
+}
+
+.noticeText {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.retryError {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+@media (max-width: 1099px) {
+  .noResult {
+    display: none;
+  }
+}
+
+/* From a wide laptop upwards each fact gets a fixed column, so the badges,
+   scores and times of different rows line up like a table. */
+@media (min-width: 1100px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+  }
+
+  .facts {
+    flex-wrap: nowrap;
+    gap: 0 12px;
+  }
+
+  .facts > * {
+    flex: none;
+  }
+
+  .factStatus {
+    width: 112px;
+  }
+
+  .factRisk {
+    width: 112px;
+  }
+
+  .factScore {
+    width: 70px;
+    text-align: right;
+  }
+
+  .factIssues {
+    width: 72px;
+    text-align: right;
+  }
+
+  .factTime {
+    width: 104px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .toggle {
+    justify-self: end;
+    min-width: 104px;
+  }
+}

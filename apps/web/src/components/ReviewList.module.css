@@ -1,0 +1,87 @@
+.list {
+  display: grid;
+  gap: 12px;
+}
+
+/* The previous results stay visible, dimmed, while the next ones load. */
+.refreshing {
+  opacity: 0.55;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 44px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.state h3 {
+  color: var(--text);
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 460;
+  letter-spacing: -0.02em;
+}
+
+.state p {
+  max-width: 52ch;
+}
+
+.errorState {
+  border-style: solid;
+  border-color: var(--high-fg);
+  background: var(--high-bg);
+  color: var(--high-fg);
+}
+
+.errorState h3 {
+  color: var(--high-fg);
+}
+
+.banner {
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--medium-bg);
+  color: var(--medium-fg);
+  font-size: 14px;
+}
+
+.skeleton {
+  height: 92px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.pagerButtons {
+  display: flex;
+  gap: 8px;
+}

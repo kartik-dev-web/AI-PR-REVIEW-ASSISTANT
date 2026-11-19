@@ -1,0 +1,37 @@
+/* A tiny version of the pipeline for a row of the list: six ticks, with the
+   current one lit. */
+.strip {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.tick {
+  width: 16px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line-strong);
+  opacity: 0.55;
+}
+
+.done {
+  background: var(--flow);
+  opacity: 1;
+}
+
+.active {
+  background: var(--flow);
+  opacity: 1;
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+.failed {
+  background: var(--high-fg);
+  opacity: 1;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}

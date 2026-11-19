@@ -7,13 +7,14 @@ import {
   listReviews,
   resetFailedReview,
   type ReviewDetail,
-  type ReviewListItem,
 } from '../repositories/review-query.repository.js';
 import { markFailed } from '../repositories/review.repository.js';
 import type { AccessibleRepo } from '../repositories/session.repository.js';
+import type { ReviewListItem } from '../schemas/review-event.schema.js';
 import type { ListReviewsQuery } from '../schemas/review-query.schema.js';
 import type { AccessService } from './access.service.js';
 import type { Session } from './auth.service.js';
+import { announceReview } from './review-events.service.js';
 
 export interface ReviewPage {
   items: ReviewListItem[];
@@ -66,8 +67,10 @@ export function createReviewQueryService(access: AccessService) {
     } catch (err) {
       // Do not leave the review looking queued when no job exists for it.
       await markFailed(id, 'Retry could not be queued');
+      await announceReview(id);
       throw err;
     }
+    await announceReview(id);
   }
 
   return { list, get: getVisible, retry };

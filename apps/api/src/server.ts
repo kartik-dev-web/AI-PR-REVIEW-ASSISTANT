@@ -8,19 +8,22 @@ import { connectMongo, disconnectMongo } from './lib/mongo.js';
 import { closeRedis } from './lib/redis.js';
 import { onShutdown } from './lib/shutdown.js';
 import { closeReviewQueue } from './queue/review.queue.js';
+import { createServices } from './services/index.js';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 // Connect before listening so the first webhook never hits a half-ready process.
 await connectMongo();
 
-const githubUser = createGithubUserClient({
-  clientId: env.GITHUB_CLIENT_ID,
-  clientSecret: env.GITHUB_CLIENT_SECRET,
-  redirectUri: `${env.WEB_URL}/api/auth/github/callback`,
-});
+const services = createServices(
+  createGithubUserClient({
+    clientId: env.GITHUB_CLIENT_ID,
+    clientSecret: env.GITHUB_CLIENT_SECRET,
+    redirectUri: `${env.WEB_URL}/api/auth/github/callback`,
+  }),
+);
 
-const server = createApp({ githubUser }).listen(env.PORT, () => {
+const server = createApp(services).listen(env.PORT, () => {
   logger.info({ port: env.PORT }, 'API listening');
 });
 
@@ -34,7 +37,9 @@ function closeHttpServer(): Promise<void> {
 }
 
 onShutdown(async () => {
-  // Stop accepting requests first, then release what those requests used.
+  // Live streams never finish on their own, so end them or the server would
+  // wait for them until the shutdown deadline.
+  services.events.closeAll();
   await closeHttpServer();
   await closeReviewQueue();
   await closeRedis();

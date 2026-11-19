@@ -1,0 +1,65 @@
+/* Small tags in the machine's voice: Martian Mono, capitals, a hairline border
+   in the colour of the tint. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, currentcolor 32%, transparent);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 620;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.low,
+.completed {
+  background: var(--low-bg);
+  color: var(--low-fg);
+}
+
+.medium,
+.retrying {
+  background: var(--medium-bg);
+  color: var(--medium-fg);
+}
+
+.high,
+.failed {
+  background: var(--high-bg);
+  color: var(--high-fg);
+}
+
+.processing {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.queued,
+.skipped {
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+/* A pulsing dot shows that something is happening right now. */
+.pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}

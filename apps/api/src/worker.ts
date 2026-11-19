@@ -4,6 +4,7 @@ import { createGithubClient } from './integrations/github.js';
 import { createOpenAiCompatibleClient } from './integrations/llm/openai-compatible.js';
 import { logger } from './lib/logger.js';
 import { connectMongo, disconnectMongo } from './lib/mongo.js';
+import { closeRedis } from './lib/redis.js';
 import { onShutdown } from './lib/shutdown.js';
 import { startReviewWorker } from './queue/review.worker.js';
 import { createReviewService } from './services/review.service.js';
@@ -31,5 +32,6 @@ logger.info({ model: env.LLM_MODEL }, 'Review worker started');
 onShutdown(async () => {
   // close() waits for jobs that are running before it resolves.
   await worker.close();
+  await closeRedis();
   await disconnectMongo();
 }, SHUTDOWN_TIMEOUT_MS);

@@ -3,34 +3,13 @@
 // user's reviews.
 import type { QueryFilter } from 'mongoose';
 import {
-  type PrState,
   ReviewModel,
   type ReviewStatus,
   type SecretFinding,
   type SkippedFile,
 } from '../models/review.model.js';
+import type { ReviewListItem } from '../schemas/review-event.schema.js';
 import type { ReviewIssue, Severity } from '../schemas/review-result.schema.js';
-
-export interface ReviewListItem {
-  id: string;
-  repoId: number;
-  repoFullName: string;
-  prNumber: number;
-  prTitle: string;
-  prAuthor: string;
-  prUrl: string;
-  prState: PrState;
-  headSha: string;
-  status: ReviewStatus;
-  attempts: number;
-  error: string | null;
-  skipReason: string | null;
-  risk: Severity | null;
-  score: number | null;
-  issueCount: number;
-  createdAt: Date;
-  completedAt: Date | null;
-}
 
 export interface ReviewDetail extends ReviewListItem {
   summary: string | null;
@@ -91,6 +70,8 @@ function toListItem(doc: ReviewDoc): ReviewListItem {
     headSha: doc.headSha,
     status: doc.status,
     attempts: doc.attempts,
+    stage: doc.stage ?? null,
+    stageAt: doc.stageAt ?? null,
     error: doc.error ?? null,
     skipReason: doc.skipReason ?? null,
     risk: doc.result?.risk ?? null,
@@ -128,6 +109,11 @@ export async function listReviews(
     ReviewModel.countDocuments(query),
   ]);
   return { items: docs.map(toListItem), total };
+}
+
+export async function findReviewListItem(id: string): Promise<ReviewListItem | null> {
+  const doc = await findOneLean(id);
+  return doc ? toListItem(doc) : null;
 }
 
 export async function findReviewDetail(id: string): Promise<ReviewDetail | null> {
@@ -234,7 +220,11 @@ export async function listScoreHistory(repoId: number, limit: number): Promise<S
 export async function resetFailedReview(id: string): Promise<boolean> {
   const result = await ReviewModel.updateOne(
     { _id: id, status: 'failed' },
-    { $set: { status: 'queued', attempts: 0 }, $unset: { error: '', completedAt: '' } },
+    {
+      $set: { status: 'queued', attempts: 0 },
+      // Starting over, so where the last attempt stopped no longer applies.
+      $unset: { error: '', completedAt: '', stage: '', stageAt: '' },
+    },
   );
   return result.modifiedCount === 1;
 }
