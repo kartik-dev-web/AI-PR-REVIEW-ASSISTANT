@@ -13,6 +13,8 @@ type ReviewOverrides = Partial<{
   headSha: string;
   status: 'queued' | 'processing' | 'completed' | 'failed' | 'skipped';
   attempts: number;
+  stage: 'fetching' | 'redacting' | 'analyzing' | 'posting';
+  stageAt: Date;
   error: string;
   createdAt: Date;
   result: {

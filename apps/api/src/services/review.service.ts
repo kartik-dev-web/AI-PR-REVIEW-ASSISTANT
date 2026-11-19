@@ -4,7 +4,7 @@ import type { Logger } from 'pino';
 import { PermanentReviewError } from '../errors/review-errors.js';
 import type { GithubClient, PullRequestRef, PullRequestSnapshot } from '../integrations/github.js';
 import type { LlmClient } from '../integrations/llm/types.js';
-import type { Analysis } from '../models/review.model.js';
+import type { Analysis, ReviewStage } from '../models/review.model.js';
 import {
   findCommentIdForPr,
   findReviewById,
@@ -14,6 +14,7 @@ import {
   markRetrying,
   markSkipped,
   saveAnalysis,
+  setStage,
   type StoredReview,
 } from '../repositories/review.repository.js';
 import { formatReviewComment, upsertSummaryComment } from './comment.service.js';
@@ -45,16 +46,25 @@ function describeError(error: unknown): string {
   return message.slice(0, MAX_ERROR_CHARS);
 }
 
+// Records that the review moved on to its next stage and tells the dashboards.
+type EnterStage = (stage: ReviewStage) => Promise<void>;
+
 export function createReviewService({ github, llm }: ReviewServiceDeps) {
-  async function analyze(review: StoredReview, ref: PullRequestRef): Promise<Analysis | string> {
+  async function analyze(
+    review: StoredReview,
+    ref: PullRequestRef,
+    enterStage: EnterStage,
+  ): Promise<Analysis | string> {
     const pr = await github.getPullRequest(ref);
     const skipReason = reasonToSkip(review, pr);
     if (skipReason) return skipReason;
 
+    await enterStage('redacting');
     const diff = prepareDiff(pr.files);
     if (diff.files.length === 0) return 'No reviewable files in this change';
-
     const redacted = redactSecrets(diff.files);
+
+    await enterStage('analyzing');
     const analysis = await analyzeDiff(llm, {
       repoFullName: review.repoFullName,
       prTitle: review.prTitle,
@@ -79,7 +89,14 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
       return review.status;
     }
 
-    await markProcessing(review.id);
+    const enterStage: EnterStage = async (stage) => {
+      await setStage(review.id, stage);
+      await announceReview(review.id);
+    };
+
+    // A retry after a GitHub failure reuses the saved analysis rather than
+    // paying for the model call again, so it starts at the last stage.
+    await markProcessing(review.id, review.analysis ? 'posting' : 'fetching');
     await announceReview(review.id);
     const ref: PullRequestRef = {
       installationId: review.installationId,
@@ -87,11 +104,9 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
       prNumber: review.prNumber,
     };
 
-    // A retry after a GitHub failure reuses the saved analysis rather than
-    // paying for the model call again.
     let analysis = review.analysis;
     if (!analysis) {
-      const outcome = await analyze(review, ref);
+      const outcome = await analyze(review, ref, enterStage);
       if (typeof outcome === 'string') {
         await markSkipped(review.id, outcome);
         await announceReview(review.id);
@@ -100,6 +115,7 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
       }
       analysis = outcome;
       await saveAnalysis(review.id, analysis);
+      await enterStage('posting');
     }
 
     const knownCommentId = await findCommentIdForPr(review.repoId, review.prNumber);

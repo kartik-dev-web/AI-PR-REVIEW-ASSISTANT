@@ -4,6 +4,7 @@ import {
   type Analysis,
   type PrState,
   ReviewModel,
+  type ReviewStage,
   type ReviewStatus,
 } from '../models/review.model.js';
 
@@ -104,15 +105,22 @@ export async function findCommentIdForPr(repoId: number, prNumber: number): Prom
   return review?.commentId ?? null;
 }
 
-export async function markProcessing(id: string): Promise<void> {
+// Starts an attempt. It begins at `stage`, which is later than the first when
+// the model's answer was already saved by an earlier attempt.
+export async function markProcessing(id: string, stage: ReviewStage): Promise<void> {
+  const now = new Date();
   await ReviewModel.updateOne(
     { _id: id },
     {
-      $set: { status: 'processing', startedAt: new Date() },
+      $set: { status: 'processing', startedAt: now, stage, stageAt: now },
       $inc: { attempts: 1 },
       $unset: { error: '' },
     },
   );
+}
+
+export async function setStage(id: string, stage: ReviewStage): Promise<void> {
+  await ReviewModel.updateOne({ _id: id }, { $set: { stage, stageAt: new Date() } });
 }
 
 export async function saveAnalysis(id: string, analysis: Analysis): Promise<void> {
@@ -133,22 +141,30 @@ export async function saveAnalysis(id: string, analysis: Analysis): Promise<void
   );
 }
 
+// A finished review is no longer anywhere in the pipeline.
 export async function markCompleted(id: string, commentId: number): Promise<void> {
   await ReviewModel.updateOne(
     { _id: id },
-    { $set: { status: 'completed', commentId, completedAt: new Date() }, $unset: { error: '' } },
+    {
+      $set: { status: 'completed', commentId, completedAt: new Date() },
+      $unset: { error: '', stage: '', stageAt: '' },
+    },
   );
 }
 
 export async function markSkipped(id: string, reason: string): Promise<void> {
   await ReviewModel.updateOne(
     { _id: id },
-    { $set: { status: 'skipped', skipReason: reason, completedAt: new Date() } },
+    {
+      $set: { status: 'skipped', skipReason: reason, completedAt: new Date() },
+      $unset: { stage: '', stageAt: '' },
+    },
   );
 }
 
 // Between attempts the review shows as queued, with the last error, so the
-// dashboard can tell "waiting to retry" apart from "never started".
+// dashboard can tell "waiting to retry" apart from "never started". The stage
+// is kept on purpose: it records where the attempt stopped.
 export async function markRetrying(id: string, error: string): Promise<void> {
   await ReviewModel.updateOne({ _id: id }, { $set: { status: 'queued', error } });
 }

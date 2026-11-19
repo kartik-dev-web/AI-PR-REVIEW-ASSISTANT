@@ -12,6 +12,7 @@ interface ReviewItem {
   prTitle: string;
   status: string;
   attempts: number;
+  stage: string | null;
   error: string | null;
   risk: string | null;
   score: number | null;
@@ -225,6 +226,19 @@ describe('GET /reviews', () => {
     });
   });
 
+  it('says which stage a review is in, and which one a failed review stopped at', async () => {
+    await seedReview({ prTitle: 'Running', status: 'processing', stage: 'analyzing' });
+    await seedReview({ prTitle: 'Broken', status: 'failed', error: 'x', stage: 'posting' });
+    await seedReview({ prTitle: 'Done' });
+
+    const response = await get('/reviews');
+    const stages = Object.fromEntries(
+      json<ReviewPage>(response).items.map((item) => [item.prTitle, item.stage]),
+    );
+
+    expect(stages).toEqual({ Running: 'analyzing', Broken: 'posting', Done: null });
+  });
+
   it('searches titles and authors without regard to case', async () => {
     await seedReview({ prTitle: 'Add Login throttling', prAuthor: 'alice' });
     await seedReview({ prTitle: 'Fix typo', prAuthor: 'LOGINBOT' });
@@ -351,6 +365,21 @@ describe('POST /reviews/:id/retry', () => {
     expect(after?.error).toBeUndefined();
     const waiting = await reviewQueue.getJobs(['waiting']);
     expect(waiting.map((job) => job.data.reviewId)).toEqual([review.id]);
+  });
+
+  it('forgets where the last attempt stopped, since the review starts over', async () => {
+    const review = await seedReview({
+      status: 'failed',
+      error: 'x',
+      stage: 'analyzing',
+      stageAt: new Date(),
+    });
+
+    await retry(review.id);
+
+    const after = await ReviewModel.findById(review.id).lean();
+    expect(after?.stage).toBeUndefined();
+    expect(after?.stageAt).toBeUndefined();
   });
 
   it('keeps an earlier analysis so only the comment needs posting again', async () => {

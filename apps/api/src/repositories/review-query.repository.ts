@@ -70,6 +70,8 @@ function toListItem(doc: ReviewDoc): ReviewListItem {
     headSha: doc.headSha,
     status: doc.status,
     attempts: doc.attempts,
+    stage: doc.stage ?? null,
+    stageAt: doc.stageAt ?? null,
     error: doc.error ?? null,
     skipReason: doc.skipReason ?? null,
     risk: doc.result?.risk ?? null,
@@ -218,7 +220,11 @@ export async function listScoreHistory(repoId: number, limit: number): Promise<S
 export async function resetFailedReview(id: string): Promise<boolean> {
   const result = await ReviewModel.updateOne(
     { _id: id, status: 'failed' },
-    { $set: { status: 'queued', attempts: 0 }, $unset: { error: '', completedAt: '' } },
+    {
+      $set: { status: 'queued', attempts: 0 },
+      // Starting over, so where the last attempt stopped no longer applies.
+      $unset: { error: '', completedAt: '', stage: '', stageAt: '' },
+    },
   );
   return result.modifiedCount === 1;
 }

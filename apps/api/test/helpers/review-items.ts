@@ -17,6 +17,8 @@ export function reviewItem(overrides: Partial<ReviewListItem> = {}): ReviewListI
     headSha: `sha-${counter}`,
     status: 'completed',
     attempts: 1,
+    stage: null,
+    stageAt: null,
     error: null,
     skipReason: null,
     risk: 'low',

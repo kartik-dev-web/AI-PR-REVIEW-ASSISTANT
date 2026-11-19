@@ -11,6 +11,11 @@ import {
 export const REVIEW_STATUSES = ['queued', 'processing', 'completed', 'failed', 'skipped'] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
+// The step of the pipeline a review is in while it is being processed, in
+// order. The dashboard draws these as the stations of a live pipeline.
+export const REVIEW_STAGES = ['fetching', 'redacting', 'analyzing', 'posting'] as const;
+export type ReviewStage = (typeof REVIEW_STAGES)[number];
+
 export const PR_STATES = ['open', 'closed'] as const;
 export type PrState = (typeof PR_STATES)[number];
 
@@ -95,6 +100,10 @@ const reviewSchema = new Schema(
     headSha: { type: String, required: true },
     status: { type: String, enum: REVIEW_STATUSES, default: 'queued', required: true },
     attempts: { type: Number, default: 0, required: true },
+    // Where the review is in the pipeline, and since when. Kept after a failure
+    // so the dashboard can show where it stopped; cleared on completion.
+    stage: { type: String, enum: REVIEW_STAGES },
+    stageAt: { type: Date },
     // Last failure message while retrying, final one once the review has failed.
     error: { type: String },
     skipReason: { type: String },
