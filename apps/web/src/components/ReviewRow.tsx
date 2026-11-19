@@ -1,12 +1,16 @@
 'use client';
 
-// One review in the list: the essentials at a glance, failures called out, and
-// the full details one click away.
+// One review in the list: the essentials at a glance, where it is in the
+// pipeline while it is still moving, failures called out, and the full details
+// one click away.
 import { useId, useState } from 'react';
 import { errorMessage } from '@/lib/api';
+import { cssVars } from '@/lib/css';
 import { formatScore, isRetrying, plural, shortSha } from '@/lib/format';
-import type { ReviewItem } from '@/lib/types';
+import { describeProgress, isInFlight } from '@/lib/pipeline';
+import type { ReviewItem, Risk } from '@/lib/types';
 import { RiskBadge, StatusBadge } from './Badges';
+import { StageStrip } from './pipeline/StageStrip';
 import { ReviewDetails } from './ReviewDetails';
 import styles from './ReviewRow.module.css';
 import { TimeAgo } from './TimeAgo';
@@ -14,9 +18,25 @@ import { TimeAgo } from './TimeAgo';
 interface Props {
   item: ReviewItem;
   onRetry: (item: ReviewItem) => Promise<void>;
+  // Where the row falls in the list's entrance; later rows rise a moment later.
+  order?: number;
 }
 
-export function ReviewRow({ item, onRetry }: Props) {
+const RISK_RIBBONS: Record<Risk, string> = {
+  low: styles.ribbonLow ?? '',
+  medium: styles.ribbonMedium ?? '',
+  high: styles.ribbonHigh ?? '',
+};
+
+// The coloured edge of a row says the most important thing about it at a
+// glance: stopped, being worked on, or how risky the finished change is.
+function ribbonClass(item: ReviewItem): string {
+  if (item.status === 'failed') return RISK_RIBBONS.high;
+  if (item.status === 'processing') return styles.ribbonWorking ?? '';
+  return item.risk ? RISK_RIBBONS[item.risk] : '';
+}
+
+export function ReviewRow({ item, onRetry, order = 0 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
@@ -36,13 +56,16 @@ export function ReviewRow({ item, onRetry }: Props) {
 
   const failed = item.status === 'failed';
   const waitingToRetry = isRetrying(item);
+  // Where a review is in the pipeline matters while it is moving, and where it
+  // stopped matters when it failed. Once it is done the result says it all.
+  const showProgress = isInFlight(item) || failed;
   // Until a review has a result there is no risk, score or issue count. On a
   // wide screen their cells stay (as dashes) to keep the columns aligned; on a
   // narrow one they would only be a row of dashes, so they are hidden.
   const hasResult = item.score !== null;
 
   return (
-    <li className={styles.row}>
+    <li className={`${styles.row} ${ribbonClass(item)} reveal`} style={cssVars({ '--i': order })}>
       <div className={styles.summary}>
         <div className={styles.title}>
           <h3 className={styles.heading}>
@@ -56,6 +79,12 @@ export function ReviewRow({ item, onRetry }: Props) {
             <code>{shortSha(item.headSha)}</code>
             {item.prState === 'closed' && ' · PR closed'}
           </p>
+          {showProgress && (
+            <div className={styles.progress}>
+              <StageStrip item={item} />
+              <span>{describeProgress(item)}</span>
+            </div>
+          )}
         </div>
 
         <div className={styles.facts}>

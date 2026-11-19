@@ -1,6 +1,6 @@
 .list {
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 
 /* The previous results stay visible, dimmed, while the next ones load. */
@@ -14,17 +14,20 @@
   display: grid;
   justify-items: center;
   gap: 10px;
-  padding: 36px 20px;
-  border: 1px dashed var(--border-strong);
+  padding: 44px 20px;
+  border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
   color: var(--text-muted);
   text-align: center;
 }
 
 .state h3 {
   color: var(--text);
-  font-size: 16px;
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 460;
+  letter-spacing: -0.02em;
 }
 
 .state p {
@@ -43,25 +46,25 @@
 }
 
 .banner {
-  margin-bottom: 10px;
-  padding: 8px 12px;
+  margin-bottom: 12px;
+  padding: 9px 12px;
   border-radius: var(--radius-sm);
   background: var(--medium-bg);
   color: var(--medium-fg);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .skeleton {
-  height: 78px;
-  border: 1px solid var(--border);
+  height: 92px;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
 @keyframes shimmer {
   50% {
-    opacity: 0.5;
+    opacity: 0.45;
   }
 }
 
@@ -71,9 +74,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
   color: var(--text-muted);
-  font-size: 13.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
 }
 
 .pagerButtons {

@@ -5,6 +5,7 @@
 import { useId, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { buildChart, type ChartLayout } from '@/lib/chart';
+import { cssVars } from '@/lib/css';
 import { formatDateTime, formatShortDate, formatScore } from '@/lib/format';
 import type { Repo } from '@/lib/types';
 import { useElementWidth } from '@/lib/use-element-width';
@@ -27,6 +28,9 @@ export function ScoreChart({ repos, preferredRepo, refreshToken }: Props) {
   const [picked, setPicked] = useState<string | undefined>(undefined);
   const repo = picked ?? preferredRepo ?? repos[0]?.fullName;
   const titleId = useId();
+  // The gradient is referenced by id from the path, so the id has to be one
+  // CSS and SVG both accept; React's own ids contain punctuation.
+  const gradientId = `${titleId.replace(/\W/g, '')}-area`;
   const [areaRef, width] = useElementWidth(FALLBACK_WIDTH);
 
   const history = useResource(
@@ -117,12 +121,23 @@ export function ScoreChart({ repos, preferredRepo, refreshToken }: Props) {
                   </text>
                 </g>
               ))}
-              {chart.areaPath && <path className={styles.fill} d={chart.areaPath} />}
-              <path className={styles.line} d={chart.linePath} />
-              {chart.points.map((point) => (
+              <defs>
+                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop className={styles.areaTop} offset="0" />
+                  <stop className={styles.areaBottom} offset="1" />
+                </linearGradient>
+              </defs>
+              {chart.areaPath && (
+                <path className={styles.fill} fill={`url(#${gradientId})`} d={chart.areaPath} />
+              )}
+              {/* A path length of 1 lets the stylesheet draw the line on without
+                  knowing how long it is. */}
+              <path className={styles.line} pathLength={1} d={chart.linePath} />
+              {chart.points.map((point, index) => (
                 <circle
-                  key={`${point.prNumber}-${point.x}`}
+                  key={point.id}
                   className={`${styles.point} ${styles[point.risk]}`}
+                  style={cssVars({ '--n': index / chart.points.length })}
                   cx={point.x}
                   cy={point.y}
                   r={POINT_RADIUS}

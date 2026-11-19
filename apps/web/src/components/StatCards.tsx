@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { formatScore, plural } from '@/lib/format';
 import type { Stats } from '@/lib/types';
+import { cssVars } from '@/lib/css';
 import styles from './StatCards.module.css';
 
 interface Props {
@@ -18,11 +19,16 @@ interface CardProps {
   unit?: string;
   hint: ReactNode;
   alert?: boolean;
+  // Where the card falls in the entrance, so the row rises in turn.
+  order: number;
 }
 
-function Card({ label, value, unit, hint, alert = false }: CardProps) {
+function Card({ label, value, unit, hint, order, alert = false }: CardProps) {
   return (
-    <div className={styles.card}>
+    <div
+      className={`${styles.card} ${alert ? styles.alertCard : ''} reveal`}
+      style={cssVars({ '--i': order })}
+    >
       <dt className={styles.label}>{label}</dt>
       <dd className={`${styles.value} ${alert ? styles.alert : ''}`}>
         {value === undefined ? (
@@ -52,6 +58,7 @@ export function StatCards({ stats, loading, error, onShowFailed }: Props) {
   return (
     <dl className={styles.grid} aria-busy={loading} aria-label="Summary">
       <Card
+        order={2}
         label="Total reviews"
         value={stats && String(stats.totalReviews)}
         hint={
@@ -65,18 +72,21 @@ export function StatCards({ stats, loading, error, onShowFailed }: Props) {
         }
       />
       <Card
+        order={3}
         label="Average score"
         value={stats && formatScore(stats.averageScore)}
         unit="/ 100"
         hint="Latest review of each PR"
       />
       <Card
+        order={4}
         label="High-risk PRs"
         value={stats && String(stats.highRiskPrs)}
         alert={(stats?.highRiskPrs ?? 0) > 0}
         hint="Open PRs, latest review"
       />
       <Card
+        order={5}
         label="Open issues"
         value={stats && String(stats.openIssues)}
         hint="Found in open PRs"

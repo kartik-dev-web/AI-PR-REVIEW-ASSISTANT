@@ -4,16 +4,16 @@
   gap: 12px;
   margin-bottom: 14px;
   padding: 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   box-shadow: var(--shadow);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
 }
 
@@ -24,17 +24,40 @@
 
 .label {
   color: var(--text-muted);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 560;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .control {
   width: 100%;
-  min-height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: var(--surface);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.control:hover {
+  border-color: var(--flow);
+}
+
+.control:focus-visible {
+  border-color: var(--flow);
+  box-shadow: 0 0 0 3px var(--flow-soft);
+  outline: none;
+}
+
+.control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
 }
 
 .actions {

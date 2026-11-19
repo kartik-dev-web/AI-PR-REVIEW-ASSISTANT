@@ -1,12 +1,18 @@
+/* Small tags in the machine's voice: Martian Mono, capitals, a hairline border
+   in the colour of the tint. */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 600;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, currentcolor 32%, transparent);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 620;
+  letter-spacing: 0.1em;
   line-height: 1.6;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -45,11 +51,11 @@
 
 /* A pulsing dot shows that something is happening right now. */
 .pulse {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentcolor;
-  animation: pulse 1.4s ease-in-out infinite;
+  animation: pulse 1.3s ease-in-out infinite;
 }
 
 @keyframes pulse {

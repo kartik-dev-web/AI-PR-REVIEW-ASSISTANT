@@ -4,10 +4,16 @@
 // Loaded only when a row is opened.
 import { api } from '@/lib/api';
 import { plural, shortSha } from '@/lib/format';
-import type { ReviewDetail, ReviewItem } from '@/lib/types';
+import type { ReviewDetail, ReviewItem, Risk } from '@/lib/types';
 import { useResource } from '@/lib/use-resource';
 import { SeverityBadge } from './Badges';
 import styles from './ReviewDetails.module.css';
+
+const SEVERITY_EDGES: Record<Risk, string> = {
+  low: styles.sevLow ?? '',
+  medium: styles.sevMedium ?? '',
+  high: styles.sevHigh ?? '',
+};
 
 function Content({ detail }: { detail: ReviewDetail }) {
   const finished = detail.status === 'completed';
@@ -40,7 +46,10 @@ function Content({ detail }: { detail: ReviewDetail }) {
           <h4 className={styles.heading}>{plural(detail.issues.length, 'issue')}</h4>
           <ol className={styles.issues}>
             {detail.issues.map((issue, index) => (
-              <li key={`${issue.file}:${issue.line}:${index}`} className={styles.issue}>
+              <li
+                key={`${issue.file}:${issue.line}:${index}`}
+                className={`${styles.issue} ${SEVERITY_EDGES[issue.severity]}`}
+              >
                 <div className={styles.issueHead}>
                   <SeverityBadge severity={issue.severity} />
                   <span className={styles.category}>{issue.category}</span>

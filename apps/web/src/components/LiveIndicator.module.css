@@ -1,36 +1,54 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 3px 10px;
-  border: 1px solid var(--border);
+  gap: 8px;
+  padding: 4px 11px;
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--text-muted);
 }
 
+.live {
+  color: var(--text);
+}
+
 .live .dot {
   background: var(--low-fg);
-  animation: breathe 2s ease-in-out infinite;
+  box-shadow: 0 0 0 0 var(--low-fg);
+  animation: ping 2s ease-out infinite;
 }
 
 .reconnecting .dot,
 .connecting .dot {
   background: var(--medium-fg);
+  animation: blink 1s steps(2) infinite;
 }
 
-@keyframes breathe {
+@keyframes ping {
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes blink {
   50% {
-    opacity: 0.35;
+    opacity: 0.25;
   }
 }

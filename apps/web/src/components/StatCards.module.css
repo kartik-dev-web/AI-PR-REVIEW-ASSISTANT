@@ -1,3 +1,5 @@
+/* Ledger tiles: a small mono label, a large serif figure, and a coloured tick
+   in the margin. */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5,33 +7,55 @@
 }
 
 .card {
+  --tick: var(--flow);
+  position: relative;
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
+  padding: 16px 16px 14px 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
   box-shadow: var(--shadow);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tick);
+}
+
+.alertCard {
+  --tick: var(--high-fg);
 }
 
 .label {
   color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 550;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 560;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .value {
   display: flex;
   align-items: baseline;
-  gap: 4px;
-  min-height: 40px;
-  font-size: 30px;
-  font-weight: 680;
-  letter-spacing: -0.03em;
-  line-height: 40px;
-  font-variant-numeric: tabular-nums;
+  gap: 6px;
+  min-height: 52px;
+  margin-top: 6px;
+  font-size: clamp(38px, 5vw, 58px);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 52px;
 }
 
 .alert {
@@ -40,7 +64,8 @@
 
 .unit {
   color: var(--text-muted);
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -48,7 +73,8 @@
 .hint {
   min-height: 20px;
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 13.5px;
+  font-style: italic;
 }
 
 .link {
@@ -56,25 +82,29 @@
   border: 0;
   background: none;
   color: var(--high-fg);
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-style: normal;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
   cursor: pointer;
 }
 
 .skeleton {
   display: inline-block;
-  width: 56px;
-  height: 26px;
-  border-radius: 6px;
-  background: var(--surface-muted);
+  width: 64px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--surface-2);
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
 @keyframes shimmer {
   50% {
-    opacity: 0.45;
+    opacity: 0.4;
   }
 }
 
@@ -93,6 +123,6 @@
   }
 
   .card {
-    padding: 16px 20px;
+    padding: 18px 20px 16px 24px;
   }
 }

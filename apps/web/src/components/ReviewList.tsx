@@ -20,6 +20,9 @@ interface Props {
 }
 
 const SKELETON_ROWS = 4;
+// Rows rise one after another, but only the first few: a long page should not
+// make the last row wait.
+const MAX_STAGGERED_ROWS = 6;
 
 function EmptyState({
   filtered,
@@ -105,8 +108,13 @@ export function ReviewList(props: Props) {
         aria-label="Pull request reviews"
         aria-busy={loading}
       >
-        {page.items.map((item) => (
-          <ReviewRow key={item.id} item={item} onRetry={onRetryReview} />
+        {page.items.map((item, index) => (
+          <ReviewRow
+            key={item.id}
+            item={item}
+            order={Math.min(index, MAX_STAGGERED_ROWS) * 0.5}
+            onRetry={onRetryReview}
+          />
         ))}
       </ol>
       <nav className={styles.pager} aria-label="Pagination">

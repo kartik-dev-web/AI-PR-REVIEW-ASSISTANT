@@ -1,65 +1,95 @@
-/* Design tokens, base styles and the few classes shared by every component.
-   Colours come in light and dark sets and follow the system setting. Risk and
-   status are never shown by colour alone: each badge also carries a label. */
+/* Sumi & Washi.
+   By day, warm washi paper and sumi ink; by night, the same page in ink.
+   Fraunces carries the reading (titles, summaries, big numbers); Martian Mono
+   carries the machinery (labels, badges, code). A vermilion seal is the one
+   sharp accent, and water-blue marks whatever is flowing or in progress.
+   Colours come in two sets that follow the system setting. Risk and status are
+   never shown by colour alone: every badge also carries a word. */
 
 :root {
   color-scheme: light dark;
 
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --surface-muted: #f0f2f5;
-  --border: #dde1e7;
-  --border-strong: #c3cad3;
-  --text: #171a1f;
-  --text-muted: #56606e;
-  --accent: #3050d0;
-  --accent-hover: #2441b0;
-  --on-accent: #ffffff;
-  --focus: #3050d0;
+  --font-display:
+    'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-mono: 'Martian Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --low-fg: #11663a;
-  --low-bg: #e1f4e9;
-  --medium-fg: #7a4f00;
-  --medium-bg: #fff0c2;
-  --high-fg: #ab1f14;
-  --high-bg: #fde7e5;
-  --info-fg: #2441b0;
-  --info-bg: #e5ebff;
-  --neutral-fg: #444d5b;
-  --neutral-bg: #eceff3;
+  /* Washi: the light set. */
+  --bg: #f2ede0;
+  --bg-deep: #e8e1cd;
+  --surface: #fbf8ef;
+  --surface-2: #f3eedf;
+  --line: #d8cfb8;
+  --line-strong: #bcb294;
+  --text: #1d1a14;
+  --text-muted: #675f4f;
 
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
-  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  --flow: #0e6b78;
+  --flow-soft: rgb(14 107 120 / 13%);
+  --on-flow: #fbf8ef;
+  --seal: #c9391a;
+  /* The seal colour is a touch light for small text on the paper; this is
+     the same hue, darker, for words rather than shapes. */
+  --seal-text: #b02f14;
+  --on-seal: #fff7ee;
+
+  --low-fg: #2b7239;
+  --low-bg: #e3efd8;
+  --medium-fg: #8a5a08;
+  --medium-bg: #f5e6bd;
+  --high-fg: #b0152f;
+  --high-bg: #f6d9d6;
+  --info-fg: #0e6b78;
+  --info-bg: #d8ebe9;
+  --neutral-fg: #5c5546;
+  --neutral-bg: #e8e1cd;
+
+  --glow-a: rgb(201 57 26 / 11%);
+  --glow-b: rgb(14 107 120 / 14%);
+  --pattern: rgb(29 26 20 / 7%);
+  --shadow: 0 1px 0 rgb(29 26 20 / 5%), 0 14px 30px -18px rgb(29 26 20 / 30%);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+
+  /* Shippo, the interlocking-circles pattern, used as a mask so it takes
+     whatever colour the surface behind it needs. */
+  --shippo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23000' stroke-width='1'%3E%3Ccircle cx='0' cy='0' r='33.94'/%3E%3Ccircle cx='48' cy='0' r='33.94'/%3E%3Ccircle cx='0' cy='48' r='33.94'/%3E%3Ccircle cx='48' cy='48' r='33.94'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
+  /* Sumi: the dark set. */
   :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface-muted: #1c222b;
-    --border: #2a313c;
-    --border-strong: #3a4350;
-    --text: #e6eaf0;
-    --text-muted: #9aa5b4;
-    --accent: #8aa0ff;
-    --accent-hover: #a8b8ff;
-    --on-accent: #0d1117;
-    --focus: #8aa0ff;
+    --bg: #11131a;
+    --bg-deep: #0b0d12;
+    --surface: #181b24;
+    --surface-2: #1d212c;
+    --line: #2b3040;
+    --line-strong: #414860;
+    --text: #ece6d2;
+    --text-muted: #a39f8f;
 
-    --low-fg: #6fdc9d;
-    --low-bg: #12301f;
-    --medium-fg: #f2c75c;
-    --medium-bg: #382d0c;
-    --high-fg: #ff9189;
-    --high-bg: #3d1714;
-    --info-fg: #9db0ff;
-    --info-bg: #1b2447;
-    --neutral-fg: #b3bcc9;
-    --neutral-bg: #222a35;
+    --flow: #78d4cc;
+    --flow-soft: rgb(120 212 204 / 14%);
+    --on-flow: #0b1b1a;
+    --seal: #ff5a36;
+    --seal-text: #ff5a36;
+    --on-seal: #1a0d08;
 
-    --shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    --low-fg: #8bd28a;
+    --low-bg: #16301f;
+    --medium-fg: #efb75d;
+    --medium-bg: #3a2e12;
+    --high-fg: #ff8a94;
+    --high-bg: #3d1a1f;
+    --info-fg: #78d4cc;
+    --info-bg: #123231;
+    --neutral-fg: #b3ae9c;
+    --neutral-bg: #232733;
+
+    --glow-a: rgb(255 90 54 / 9%);
+    --glow-b: rgb(120 212 204 / 8%);
+    --pattern: rgb(236 230 210 / 5%);
+    --shadow: 0 1px 0 rgb(255 255 255 / 3%) inset, 0 18px 36px -22px rgb(0 0 0 / 80%);
   }
 }
 
@@ -71,25 +101,42 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 520px at 6% -8%, var(--glow-a), transparent 70%),
+    radial-gradient(1000px 600px at 100% 0%, var(--glow-b), transparent 65%),
+    linear-gradient(180deg, transparent 40%, var(--bg-deep));
+  background-attachment: fixed;
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* The pattern sits behind everything, faint enough to read as texture. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--pattern);
+  -webkit-mask-image: var(--shippo);
+  mask-image: var(--shippo);
+  -webkit-mask-size: 48px 48px;
+  mask-size: 48px 48px;
 }
 
 h1,
 h2,
 h3,
+h4,
 p,
 dl,
 dd,
@@ -105,12 +152,12 @@ ul {
 }
 
 a {
-  color: var(--accent);
-  text-underline-offset: 2px;
+  color: var(--flow);
+  text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--accent-hover);
+  color: var(--text);
 }
 
 button,
@@ -121,13 +168,19 @@ select {
 }
 
 code {
-  font-family: var(--mono);
-  font-size: 0.9em;
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+}
+
+::selection {
+  background: var(--seal);
+  color: var(--on-seal);
 }
 
 :focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--flow);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 /* Content for screen readers only. */
@@ -143,60 +196,6 @@ code {
   border: 0;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 550;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.btn:hover:not(:disabled) {
-  background: var(--surface-muted);
-  color: var(--text);
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.btn-primary:hover:not(:disabled) {
-  border-color: var(--accent-hover);
-  background: var(--accent-hover);
-  color: var(--on-accent);
-}
-
-.btn-small {
-  min-height: 30px;
-  padding: 0 10px;
-  font-size: 13px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 /* Lets keyboard users jump past the header; hidden until it takes focus. */
 .skip-link {
   position: absolute;
@@ -207,9 +206,97 @@ code {
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
   box-shadow: var(--shadow);
 }
 
 .skip-link:focus {
   left: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 560;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--flow);
+  background: var(--flow-soft);
+  color: var(--text);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The vermilion seal: reserved for the one action that matters on a screen. */
+.btn-primary {
+  border-color: var(--seal);
+  background: var(--seal);
+  color: var(--on-seal);
+  box-shadow: 0 10px 24px -12px var(--seal);
+}
+
+.btn-primary:hover:not(:disabled) {
+  border-color: var(--seal);
+  background: var(--seal);
+  color: var(--on-seal);
+  filter: brightness(1.08);
+}
+
+.btn-small {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+/* One orchestrated entrance: parts of the page rise into place in turn. Each
+   sets --i to say where it falls in the order. */
+.reveal {
+  animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

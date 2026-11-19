@@ -175,6 +175,59 @@ describe('ReviewRow failures', () => {
   });
 });
 
+describe('ReviewRow pipeline progress', () => {
+  it('shows where a review that is being worked on is in the pipeline', () => {
+    renderRow(reviewItem({ status: 'processing', stage: 'analyzing', risk: null, score: null }));
+
+    expect(
+      screen.getByRole('img', { name: 'The model is reading the diff. Step 5 of 6: Model.' }),
+    ).toBeTruthy();
+    expect(screen.getByText('The model is reading the diff')).toBeTruthy();
+  });
+
+  it('shows that a review is waiting in the queue', () => {
+    renderRow(reviewItem({ status: 'queued', attempts: 0, stage: null, risk: null, score: null }));
+
+    expect(screen.getByText('Waiting in the queue')).toBeTruthy();
+  });
+
+  it('shows a review that is waiting for another attempt as waiting to try again', () => {
+    renderRow(
+      reviewItem({
+        status: 'queued',
+        attempts: 1,
+        stage: 'analyzing',
+        error: 'rate limit',
+        risk: null,
+        score: null,
+      }),
+    );
+
+    expect(screen.getByText('Waiting to try again')).toBeTruthy();
+  });
+
+  it('shows the step a failed review stopped at', () => {
+    renderRow(
+      reviewItem({
+        status: 'failed',
+        stage: 'redacting',
+        attempts: 3,
+        error: 'boom',
+        risk: null,
+        score: null,
+      }),
+    );
+
+    expect(screen.getByText('Failed at the redact step')).toBeTruthy();
+  });
+
+  it('shows no pipeline for a review that is finished', () => {
+    renderRow(reviewItem({ status: 'completed' }));
+
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+});
+
 describe('ReviewRow details', () => {
   it('starts closed and fetches nothing', () => {
     const fetchMock = stubFetch(() => undefined);

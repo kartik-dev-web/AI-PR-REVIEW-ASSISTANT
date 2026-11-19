@@ -9,6 +9,8 @@ export interface ChartLayout {
 }
 
 export interface ChartPoint {
+  // Stable across reloads, so a point keeps its element when others are added.
+  id: string;
   x: number;
   y: number;
   score: number;
@@ -51,6 +53,7 @@ export function buildChart(data: ScorePoint[], layout: ChartLayout): Chart {
     );
 
   const points = data.map((point, index) => ({
+    id: point.id,
     x: xFor(index),
     y: yFor(point.score),
     score: point.score,

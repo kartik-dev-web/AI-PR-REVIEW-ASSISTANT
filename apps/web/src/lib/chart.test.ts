@@ -25,6 +25,14 @@ describe('buildChart', () => {
     expect(chart.areaPath).toBe('');
   });
 
+  it('keeps the id of each review, so a point survives when others are added', () => {
+    const data = [scorePoint(), scorePoint()];
+
+    const chart = buildChart(data, LAYOUT);
+
+    expect(chart.points.map((point) => point.id)).toEqual(data.map((point) => point.id));
+  });
+
   it('spaces several points evenly across the plot', () => {
     const data = [scorePoint(), scorePoint(), scorePoint()];
 
