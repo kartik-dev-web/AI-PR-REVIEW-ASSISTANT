@@ -9,7 +9,13 @@
       "note": "With 1-based pages the start index must be (page - 1) * pageSize; page * pageSize skips a whole page."
     }
   ],
-  "acceptable": [],
+  "acceptable": [
+    {
+      "file": "src/routes/customers.ts",
+      "lines": [8, 8],
+      "note": "A non-numeric page makes Number() return NaN, which Math.max keeps, so the slice comes back empty. A real problem, separate from the planted one."
+    }
+  ],
   "acceptedCategories": ["testing"],
   "secrets": []
 }

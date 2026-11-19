@@ -88,6 +88,45 @@ writes it, and a `case.json` with what is wrong with it.
 | `clean-readme-update`          | Documentation only                                                  |
 | `clean-dependency-bump`        | A version bump with a lockfile, which is filtered out before review |
 
+## Results
+
+`gemini-3.6-flash` on Gemini's free tier, 19 November 2026, **14 of the 16
+cases**. Two could not be scored in time: `clean-safe-search` got a 503 "high
+demand" error twice, and `timing-unsafe-compare` came after the free tier's 20
+requests a day were used up. The runs were saved with `--out` and combined with
+`--rescore`.
+
+| Figure                    | First pass      | After reading the unconfirmed findings |
+| ------------------------- | --------------- | -------------------------------------- |
+| **Valid findings**        | 17 of 22 (77%)  | 21 of 22 (95%)                         |
+| **Known issues found**    | 11 of 11 (100%) | 11 of 11 (100%)                        |
+| **Risky changes flagged** | 10 of 10        | 10 of 10                               |
+| **Clean changes passed**  | 4 of 4          | 4 of 4                                 |
+| **Secrets sent to model** | 0               | 0                                      |
+
+The first pass is the honest measurement. The second is not: five findings
+matched no label, and after reading each against the code I labelled four as
+`acceptable`, because they were true and the labels had missed them (a negative
+price printed as `$-5.00`, a non-numeric page number turning into `NaN`, a
+negative withdrawal raising the balance, and one insert per row). The fifth, a
+missing try/catch around an async Express handler, stays unconfirmed: whether
+it is a problem depends on the Express version. Labels written after seeing
+the answers flatter the result, so quote the 77% when comparing with another
+model.
+
+What the numbers do not say: the set is small, a finding or two either way is
+within run-to-run noise, and the model was never asked about the one case it
+did not reach (`timing-unsafe-compare`). Latency was also erratic: the same
+small change took 4 seconds in one run and over a minute in another.
+
+To finish the baseline once the quota has reset (around 13:30 IST), run the two
+missing cases and combine everything:
+
+```bash
+npm run evaluate -- --only clean-safe-search,timing-unsafe-compare --out evaluation/results/run-4.json
+npm run evaluate -- --rescore evaluation/results/run-1.json,evaluation/results/run-3.json,evaluation/results/run-4.json
+```
+
 ## Adding or changing a case
 
 1. Write the change in a scratch repository and save `git diff` as

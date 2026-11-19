@@ -9,7 +9,13 @@
       "note": "Check-then-set on a value read earlier is not atomic; it should be a single conditional $inc."
     }
   ],
-  "acceptable": [],
+  "acceptable": [
+    {
+      "file": "src/services/wallet.ts",
+      "lines": [8, 10],
+      "note": "The amount is never checked to be positive, so a negative withdrawal raises the balance. A real problem, separate from the planted one."
+    }
+  ],
   "acceptedCategories": ["testing"],
   "secrets": []
 }
