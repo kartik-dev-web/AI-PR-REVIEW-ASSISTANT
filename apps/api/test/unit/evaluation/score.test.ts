@@ -18,6 +18,7 @@ function outcome(overrides: Partial<CaseOutcome> = {}): CaseOutcome {
     kind: 'defect',
     knownIssueIds: ['a'],
     error: null,
+    quotaExhausted: false,
     attempts: 1,
     risk: 'high',
     score: 40,
@@ -109,6 +110,13 @@ describe('summarize', () => {
     expect(summary.casesScored).toBe(1);
     expect(summary.knownIssues).toEqual({ total: 1, found: 1 });
     expect(summary.defectCases).toEqual({ total: 1, flagged: 1 });
+  });
+
+  it('counts cases the run never reached towards the total only', () => {
+    const summary = summarize([outcome()], 4);
+
+    expect(summary).toMatchObject({ casesTotal: 5, casesScored: 1 });
+    expect(summary.knownIssues).toEqual({ total: 1, found: 1 });
   });
 
   it('adds up tokens and secret leaks over every case', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { classifyFindings, foundIssueIds, LINE_TOLERANCE } from '../../../evaluation/match.js';
+import type { ClassifiedFinding } from '../../../evaluation/types.js';
 import { evalCase, finding } from '../../helpers/evaluation.js';
 
 const labels = evalCase();
@@ -61,6 +62,30 @@ describe('classifyFindings', () => {
     expect(style?.verdict).toBe('unconfirmed');
   });
 
+  it('does not take a comment about tests or style for a finding about the defect', () => {
+    const [tests, style, bug] = classifyFindings(labels, [
+      finding({ category: 'testing' }),
+      finding({ category: 'style' }),
+      finding({ category: 'maintainability' }),
+    ]);
+
+    expect(tests?.verdict).toBe('unconfirmed');
+    expect(style?.verdict).toBe('unconfirmed');
+    expect(bug?.verdict).toBe('expected');
+  });
+
+  it('credits a testing finding when the label is about testing', () => {
+    const untested = evalCase({
+      issues: [
+        { id: 'untested', file: 'src/a.ts', lines: [10, 11], note: 'n', categories: ['testing'] },
+      ],
+    });
+
+    const [result] = classifyFindings(untested, [finding({ category: 'testing' })]);
+
+    expect(result?.verdict).toBe('expected');
+  });
+
   it('credits a finding to the nearer of two labels', () => {
     const two = evalCase({
       issues: [
@@ -82,6 +107,31 @@ describe('classifyFindings', () => {
     const [result] = classifyFindings(withAcceptable, [finding({ line: 20 })]);
 
     expect(result).toMatchObject({ verdict: 'acceptable', matchedIssueId: null });
+  });
+
+  describe('accepted categories', () => {
+    const lenient = evalCase({ acceptedCategories: ['testing'] });
+
+    it('make a finding in that category valid anywhere in the change', () => {
+      const [result] = classifyFindings(lenient, [
+        finding({ category: 'testing', file: 'src/other.ts', line: 90 }),
+      ]);
+
+      expect(result).toMatchObject({ verdict: 'acceptable', matchedIssueId: null });
+    });
+
+    it('do not make a finding in another category valid', () => {
+      const [result] = classifyFindings(lenient, [finding({ category: 'performance', line: 90 })]);
+
+      expect(result?.verdict).toBe('unconfirmed');
+    });
+
+    it('never count as having found the defect itself', () => {
+      const [result] = classifyFindings(lenient, [finding({ category: 'testing', line: 10 })]);
+
+      expect(result).toMatchObject({ verdict: 'acceptable', matchedIssueId: null });
+      expect(foundIssueIds([result as ClassifiedFinding])).toEqual([]);
+    });
   });
 
   it('leaves findings in a clean change unconfirmed', () => {

@@ -3,7 +3,13 @@ import { parseOptions, USAGE } from '../../../evaluation/options.js';
 
 describe('parseOptions', () => {
   it('runs everything with a pause that suits the free tier by default', () => {
-    expect(parseOptions([])).toEqual({ only: [], delayMs: 7_000, out: null, help: false });
+    expect(parseOptions([])).toEqual({
+      only: [],
+      delayMs: 7_000,
+      out: null,
+      rescore: null,
+      help: false,
+    });
   });
 
   it('selects cases by id', () => {
@@ -23,6 +29,14 @@ describe('parseOptions', () => {
 
   it('takes a file for the JSON report', () => {
     expect(parseOptions(['--out', 'results/run.json']).out).toBe('results/run.json');
+  });
+
+  it('takes a saved report to score again', () => {
+    expect(parseOptions(['--rescore', 'results/run.json']).rescore).toBe('results/run.json');
+  });
+
+  it('refuses to score a saved report for only some cases', () => {
+    expect(() => parseOptions(['--rescore', 'run.json', '--only', 'a'])).toThrow(/--rescore/);
   });
 
   it('refuses options it does not know, so a typo is not ignored', () => {

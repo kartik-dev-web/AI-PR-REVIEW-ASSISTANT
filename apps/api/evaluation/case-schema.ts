@@ -38,6 +38,10 @@ export const caseSchema = z.strictObject({
   // Empty means the change is clean: nothing should be reported as a problem.
   issues: z.array(knownIssueSchema),
   acceptable: z.array(acceptableFindingSchema).default([]),
+  // Categories a reviewer may raise anywhere in the change without being wrong.
+  // Cases that add logic without tests accept 'testing', since the reviewer is
+  // asked to point out missing tests for risky code.
+  acceptedCategories: z.array(z.enum(CATEGORIES)).default([]),
   // Fake credentials planted in the diff. They must never reach the model.
   secrets: z.array(z.string().min(1)).default([]),
 });

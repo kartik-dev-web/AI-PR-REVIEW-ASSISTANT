@@ -10,6 +10,7 @@ function outcome(overrides: Partial<CaseOutcome> = {}): CaseOutcome {
     kind: 'defect',
     knownIssueIds: ['a'],
     error: null,
+    quotaExhausted: false,
     attempts: 1,
     risk: 'high',
     score: 40,
@@ -23,12 +24,15 @@ function outcome(overrides: Partial<CaseOutcome> = {}): CaseOutcome {
   };
 }
 
-const reportOf = (...cases: CaseOutcome[]): Report => ({
+const reportOf = (...cases: CaseOutcome[]): Report => reportWith(cases, []);
+
+const reportWith = (cases: CaseOutcome[], notRun: string[]): Report => ({
   model: 'test-model',
   startedAt: '2026-01-01T00:00:00.000Z',
   durationMs: 75_000,
   cases,
-  summary: summarize(cases),
+  notRun,
+  summary: summarize(cases, notRun.length),
 });
 
 describe('formatReport', () => {
@@ -103,6 +107,26 @@ describe('formatReport', () => {
 
     expect(text).toMatch(/broken\s+not scored: LLM request failed \(429\)/);
     expect(text).toContain('1 of 2 cases scored');
+  });
+
+  it('says what was left out when the run stopped early, and how to run it later', () => {
+    const stopped = outcome({
+      id: 'broken',
+      error: "The LLM's daily request quota is used up; it frees up in 1h28m36s",
+      quotaExhausted: true,
+      findings: [],
+    });
+
+    const text = formatReport(reportWith([outcome(), stopped], ['later-one', 'later-two']));
+
+    expect(text).toContain('Stopped early because the daily quota is used up.');
+    expect(text).toContain('Not run: later-one, later-two.');
+    expect(text).toContain('npm run evaluate -- --only later-one,later-two');
+    expect(text).toContain('1 of 4 cases scored');
+  });
+
+  it('has no stopped-early section when everything ran', () => {
+    expect(formatReport(reportOf(outcome()))).not.toContain('Stopped early');
   });
 
   it('writes n/a instead of a percentage when there is nothing to divide', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { runEvaluation } from '../../../evaluation/run-evaluation.js';
+import { LlmQuotaError } from '../../../src/errors/review-errors.js';
 import type { CaseOutcome } from '../../../evaluation/types.js';
 import { evalCase, reviewJson, scriptedLlm } from '../../helpers/evaluation.js';
 
@@ -59,6 +60,39 @@ describe('runEvaluation', () => {
 
     expect(report.cases.map((outcome) => outcome.error)).toEqual([null, 'down', null]);
     expect(report.summary).toMatchObject({ casesTotal: 3, casesScored: 2 });
+  });
+
+  describe('when the daily quota runs out', () => {
+    const quota = () => new LlmQuotaError('The LLM daily request quota is used up');
+
+    it('stops, keeps what was scored, and lists the cases it never reached', async () => {
+      const llm = scriptedLlm(reviewJson(), quota());
+
+      const report = await runEvaluation(llm, cases(), options());
+
+      expect(report.cases.map((outcome) => outcome.id)).toEqual(['one', 'two']);
+      expect(report.notRun).toEqual(['three']);
+      expect(report.summary).toMatchObject({ casesTotal: 3, casesScored: 1 });
+      expect(llm.complete).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not wait before giving up, since the next case would fail the same way', async () => {
+      const run = options();
+
+      await runEvaluation(scriptedLlm(quota()), cases(), run);
+
+      expect(run.sleep).not.toHaveBeenCalled();
+    });
+
+    it('has nothing left over when the last case is the one that hit the limit', async () => {
+      const report = await runEvaluation(
+        scriptedLlm(reviewJson(), reviewJson(), quota()),
+        cases(),
+        options(),
+      );
+
+      expect(report.notRun).toEqual([]);
+    });
   });
 
   it('records when it started', async () => {

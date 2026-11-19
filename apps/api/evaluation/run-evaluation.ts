@@ -21,12 +21,20 @@ export async function runEvaluation(
 ): Promise<Report> {
   const startedAt = new Date();
   const outcomes: CaseOutcome[] = [];
+  let notRun: string[] = [];
 
   for (const [index, evalCase] of cases.entries()) {
     if (index > 0) await options.sleep(options.delayMs);
     const outcome = await runCase(llm, evalCase, options);
     outcomes.push(outcome);
     options.onOutcome?.(outcome, index, cases.length);
+
+    // Every later case would fail the same way and cost minutes of retries, so
+    // the run stops and says what is left.
+    if (outcome.quotaExhausted) {
+      notRun = cases.slice(index + 1).map((remaining) => remaining.id);
+      break;
+    }
   }
 
   return {
@@ -34,6 +42,7 @@ export async function runEvaluation(
     startedAt: startedAt.toISOString(),
     durationMs: Date.now() - startedAt.getTime(),
     cases: outcomes,
-    summary: summarize(outcomes),
+    notRun,
+    summary: summarize(outcomes, notRun.length),
   };
 }

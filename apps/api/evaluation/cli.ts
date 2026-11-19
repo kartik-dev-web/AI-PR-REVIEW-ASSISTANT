@@ -1,18 +1,22 @@
 // Entry point of `npm run evaluate`: loads the cases, runs them through the
 // real review pipeline against the configured model, and prints the report.
-import { mkdir, writeFile } from 'node:fs/promises';
+// With --rescore it only re-reads a saved report and makes no requests.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseLlmEnv } from '../src/config/env.js';
 import { createOpenAiCompatibleClient } from '../src/integrations/llm/openai-compatible.js';
 import { loadCases } from './load-cases.js';
-import { parseOptions, USAGE } from './options.js';
+import { type Options, parseOptions, USAGE } from './options.js';
 import { formatReport } from './report.js';
+import { parseReport, rescoreReport } from './rescore.js';
 import { runEvaluation } from './run-evaluation.js';
-import type { CaseOutcome } from './types.js';
+import type { CaseOutcome, EvalCase, Report } from './types.js';
 
 const CASES_DIR = fileURLToPath(new URL('./cases', import.meta.url));
-const MAX_ATTEMPTS = 3;
+// Every attempt is a request, and free tiers allow few per day, so a failed
+// call gets one more try, not several.
+const MAX_ATTEMPTS = 2;
 const RETRY_BASE_MS = 10_000;
 
 const print = (text: string): void => {
@@ -29,21 +33,21 @@ function progressLine(outcome: CaseOutcome, index: number, total: number): strin
   return `[${index + 1}/${total}] ${outcome.id}: ${status}`;
 }
 
-async function main(): Promise<void> {
-  const options = parseOptions(process.argv.slice(2));
-  if (options.help) {
-    print(USAGE);
-    return;
-  }
-
-  const env = parseLlmEnv(process.env);
-  const all = await loadCases(CASES_DIR);
-  const cases = options.only.length > 0 ? all.filter((c) => options.only.includes(c.id)) : all;
-  const unknown = options.only.filter((id) => !all.some((c) => c.id === id));
+function selectCases(all: EvalCase[], only: string[]): EvalCase[] {
+  const unknown = only.filter((id) => !all.some((c) => c.id === id));
   if (unknown.length > 0) throw new Error(`No such case: ${unknown.join(', ')}`);
+  return only.length > 0 ? all.filter((c) => only.includes(c.id)) : all;
+}
 
-  print(`Running ${cases.length} cases against ${env.LLM_MODEL}`);
-  const report = await runEvaluation(
+async function runAgainstModel(options: Options, all: EvalCase[]): Promise<Report> {
+  const env = parseLlmEnv(process.env);
+  const cases = selectCases(all, options.only);
+
+  print(
+    `Running ${cases.length === 1 ? '1 case' : `${cases.length} cases`} against ${env.LLM_MODEL}`,
+  );
+  print('Each case is one request, plus one for a retry. Some free tiers allow only 20 a day.');
+  return runEvaluation(
     createOpenAiCompatibleClient({
       baseUrl: env.LLM_BASE_URL,
       apiKey: env.LLM_API_KEY,
@@ -61,6 +65,24 @@ async function main(): Promise<void> {
       },
     },
   );
+}
+
+async function rescoreSavedReport(file: string, all: EvalCase[]): Promise<Report> {
+  print(`Scoring ${file} again against the current labels. No requests are made.`);
+  return rescoreReport(parseReport(JSON.parse(await readFile(file, 'utf8'))), all);
+}
+
+async function main(): Promise<void> {
+  const options = parseOptions(process.argv.slice(2));
+  if (options.help) {
+    print(USAGE);
+    return;
+  }
+
+  const all = await loadCases(CASES_DIR);
+  const report = options.rescore
+    ? await rescoreSavedReport(options.rescore, all)
+    : await runAgainstModel(options, all);
 
   print(`\n${formatReport(report)}`);
   if (options.out) {

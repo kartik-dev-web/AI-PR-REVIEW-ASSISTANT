@@ -9,8 +9,9 @@ const sum = (values: number[]): number => values.reduce((total, value) => total 
 
 // Cases that could not be scored (the model never answered) are left out of
 // every figure but the counts: scoring them as misses would measure the
-// provider's rate limit, not the reviewer.
-export function summarize(outcomes: CaseOutcome[]): Summary {
+// provider's rate limit, not the reviewer. Cases the run never reached count
+// towards the total only.
+export function summarize(outcomes: CaseOutcome[], notRun = 0): Summary {
   const scored = outcomes.filter((outcome) => outcome.error === null);
   const findings = scored.flatMap((outcome) => outcome.findings);
   const count = (verdict: 'expected' | 'acceptable' | 'unconfirmed'): number =>
@@ -23,7 +24,7 @@ export function summarize(outcomes: CaseOutcome[]): Summary {
   const valid = count('expected') + count('acceptable');
 
   return {
-    casesTotal: outcomes.length,
+    casesTotal: outcomes.length + notRun,
     casesScored: scored.length,
     findings: {
       total: findings.length,

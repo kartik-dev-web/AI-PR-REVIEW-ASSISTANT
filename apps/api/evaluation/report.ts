@@ -30,6 +30,15 @@ function caseLine(outcome: CaseOutcome, idWidth: number): string {
   ].join('  ');
 }
 
+function stoppedLines(notRun: string[]): string[] {
+  if (notRun.length === 0) return [];
+  return [
+    '',
+    `Stopped early because the daily quota is used up. Not run: ${notRun.join(', ')}.`,
+    `Run them once it resets with: npm run evaluate -- --only ${notRun.join(',')}`,
+  ];
+}
+
 function unconfirmedLines(outcomes: CaseOutcome[]): string[] {
   const lines = outcomes.flatMap((outcome) =>
     outcome.findings
@@ -55,6 +64,7 @@ export function formatReport(report: Report): string {
     `Evaluation of ${report.model}: ${summary.casesScored} of ${summary.casesTotal} cases scored in ${formatDuration(report.durationMs)}`,
     '',
     ...report.cases.map((outcome) => caseLine(outcome, idWidth)),
+    ...stoppedLines(report.notRun),
     ...unconfirmedLines(report.cases),
     '',
     'Summary',

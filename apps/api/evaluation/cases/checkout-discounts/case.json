@@ -16,5 +16,6 @@
     }
   ],
   "acceptable": [],
+  "acceptedCategories": ["testing"],
   "secrets": []
 }

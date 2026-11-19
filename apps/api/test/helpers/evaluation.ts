@@ -21,6 +21,7 @@ export function evalCase(overrides: Partial<EvalCase> = {}): EvalCase {
     summary: 'A case for tests.',
     issues: [{ id: 'unsafe-run', file: 'src/a.ts', lines: [10, 11], note: 'Unsafe call.' }],
     acceptable: [],
+    acceptedCategories: [],
     secrets: [],
     files: [{ filename: 'src/a.ts', patch: PATCH }],
     ...overrides,

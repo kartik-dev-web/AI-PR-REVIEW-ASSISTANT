@@ -1,9 +1,9 @@
 // Runs one case through the real review steps and scores what comes back.
-import { PermanentReviewError } from '../src/errors/review-errors.js';
+import { LlmQuotaError, PermanentReviewError } from '../src/errors/review-errors.js';
 import type { LlmClient } from '../src/integrations/llm/types.js';
 import { analyzeDiff, buildReviewPrompt } from '../src/services/llm.service.js';
 import { prepareReview } from '../src/services/review-input.service.js';
-import { classifyFindings, foundIssueIds } from './match.js';
+import { classifyFindings, describeLabels, foundIssueIds } from './match.js';
 import type { CaseOutcome, EvalCase } from './types.js';
 
 // The title and repository only give the model context; the cases do not
@@ -29,9 +29,9 @@ export async function runCase(
 ): Promise<CaseOutcome> {
   const base: CaseOutcome = {
     id: evalCase.id,
-    kind: evalCase.issues.length > 0 ? 'defect' : 'clean',
-    knownIssueIds: evalCase.issues.map((issue) => issue.id),
+    ...describeLabels(evalCase),
     error: null,
+    quotaExhausted: false,
     attempts: 0,
     risk: null,
     score: null,
@@ -79,7 +79,11 @@ export async function runCase(
       // Rejected requests (a bad key, an unknown model) fail the same way each
       // time, so repeating them only wastes quota.
       if (error instanceof PermanentReviewError || attempt >= options.maxAttempts) {
-        return { ...failed(base, message, attempt), leakedSecrets };
+        return {
+          ...failed(base, message, attempt),
+          quotaExhausted: error instanceof LlmQuotaError,
+          leakedSecrets,
+        };
       }
       await options.sleep(options.retryBaseMs * 2 ** (attempt - 1));
     }

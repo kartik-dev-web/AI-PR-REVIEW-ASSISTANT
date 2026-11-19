@@ -17,5 +17,6 @@
       "note": "Committing credentials is a real problem, but the model only sees redaction markers there and is told not to report them."
     }
   ],
+  "acceptedCategories": ["testing"],
   "secrets": ["AKIAIOSFODNN7EXAMPLE", "correct-horse-battery"]
 }

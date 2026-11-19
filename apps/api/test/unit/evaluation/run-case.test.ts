@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PermanentReviewError } from '../../../src/errors/review-errors.js';
+import { LlmQuotaError, PermanentReviewError } from '../../../src/errors/review-errors.js';
 import { runCase } from '../../../evaluation/run-case.js';
 import { evalCase, finding, reviewJson, scriptedLlm } from '../../helpers/evaluation.js';
 
@@ -78,6 +78,26 @@ describe('runCase', () => {
 
       expect(outcome).toMatchObject({ error: 'three', attempts: 3, findings: [], risk: null });
       expect(llm.complete).toHaveBeenCalledTimes(3);
+    });
+
+    it('stops and says so when the daily quota is used up, without trying again', async () => {
+      const llm = scriptedLlm(new LlmQuotaError('The LLM daily request quota is used up'));
+      const run = options();
+
+      const outcome = await runCase(llm, evalCase(), run);
+
+      expect(outcome).toMatchObject({ quotaExhausted: true, attempts: 1 });
+      expect(outcome.error).toContain('quota');
+      expect(run.sleep).not.toHaveBeenCalled();
+    });
+
+    it('does not call an ordinary failure a used-up quota', async () => {
+      const outcome = await runCase(scriptedLlm(new Error('busy'), new Error('busy')), evalCase(), {
+        ...options(),
+        maxAttempts: 2,
+      });
+
+      expect(outcome.quotaExhausted).toBe(false);
     });
 
     it('does not repeat a request the provider rejected for good', async () => {
