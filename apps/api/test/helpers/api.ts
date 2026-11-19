@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import type { GithubUserClient, UserRepo } from '../../src/integrations/github-user.js';
 import { createSession } from '../../src/repositories/session.repository.js';
+import { createServices } from '../../src/services/index.js';
 
 export const ACCESSIBLE_REPOS: UserRepo[] = [
   { id: 1001, fullName: 'acme/shop', installationId: 7 },
@@ -34,7 +35,7 @@ export function createFakeGithubUser(repos: UserRepo[] = ACCESSIBLE_REPOS) {
 export type FakeGithubUser = ReturnType<typeof createFakeGithubUser>;
 
 export function createTestApp(githubUser: GithubUserClient = createFakeGithubUser()): Express {
-  return createApp({ githubUser });
+  return createApp(createServices(githubUser));
 }
 
 // A Cookie header value for a freshly created session.

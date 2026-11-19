@@ -3,28 +3,12 @@
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { env } from './config/index.js';
-import type { GithubUserClient } from './integrations/github-user.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { requestLogger } from './middleware/request-logger.js';
 import { createRoutes } from './routes/index.js';
-import { createAccessService } from './services/access.service.js';
-import { createAuthService } from './services/auth.service.js';
-import { createReviewQueryService } from './services/review-query.service.js';
-import { createStatsService } from './services/stats.service.js';
+import type { Services } from './services/index.js';
 
-export interface AppDeps {
-  githubUser: GithubUserClient;
-}
-
-export function createApp({ githubUser }: AppDeps): Express {
-  const access = createAccessService(githubUser);
-  const services = {
-    auth: createAuthService(githubUser),
-    access,
-    reviews: createReviewQueryService(access),
-    stats: createStatsService(access),
-  };
-
+export function createApp(services: Services): Express {
   const app = express();
 
   app.disable('x-powered-by');
