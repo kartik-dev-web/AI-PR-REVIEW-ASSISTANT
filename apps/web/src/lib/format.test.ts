@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  formatElapsed,
   formatRelativeTime,
   formatScore,
   formatShortDate,
@@ -94,5 +95,22 @@ describe('statusLabel', () => {
 
   it('does not call a fresh queued review "Retrying"', () => {
     expect(isRetrying({ status: 'queued', attempts: 0, error: null })).toBe(false);
+  });
+});
+
+describe('formatElapsed', () => {
+  it.each([
+    [0, '0s'],
+    [14.9, '14s'],
+    [59, '59s'],
+    [60, '1m 00s'],
+    [125, '2m 05s'],
+    [3_725, '62m 05s'],
+  ])('writes %f seconds as "%s"', (seconds, expected) => {
+    expect(formatElapsed(seconds)).toBe(expected);
+  });
+
+  it('never goes below zero when the clocks disagree slightly', () => {
+    expect(formatElapsed(-3)).toBe('0s');
   });
 });

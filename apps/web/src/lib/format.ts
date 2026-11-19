@@ -30,6 +30,13 @@ export function formatDateTime(iso: string): string {
   return longDate.format(new Date(iso));
 }
 
+// Seconds as "14s", or "2m 05s" once it passes a minute.
+export function formatElapsed(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  if (seconds < 60) return `${seconds}s`;
+  return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
+}
+
 export function shortSha(sha: string): string {
   return sha.slice(0, 7);
 }

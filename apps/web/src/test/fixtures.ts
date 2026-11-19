@@ -18,6 +18,8 @@ export function reviewItem(overrides: Partial<ReviewItem> = {}): ReviewItem {
     headSha: 'a1b2c3d4e5f6',
     status: 'completed',
     attempts: 1,
+    stage: null,
+    stageAt: null,
     error: null,
     skipReason: null,
     risk: 'medium',

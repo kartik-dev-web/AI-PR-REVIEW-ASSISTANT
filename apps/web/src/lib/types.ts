@@ -4,6 +4,8 @@
 
 export type ReviewStatus = 'queued' | 'processing' | 'completed' | 'failed' | 'skipped';
 export type Risk = 'low' | 'medium' | 'high';
+// Where a review that is being processed currently is, in order.
+export type ReviewStage = 'fetching' | 'redacting' | 'analyzing' | 'posting';
 export type IssueCategory =
   'bug' | 'security' | 'performance' | 'maintainability' | 'testing' | 'style' | 'other';
 
@@ -30,6 +32,10 @@ export interface ReviewItem {
   headSha: string;
   status: ReviewStatus;
   attempts: number;
+  // The pipeline stage, and since when. Kept after a failure to show where
+  // the attempt stopped; empty once a review has finished.
+  stage: ReviewStage | null;
+  stageAt: string | null;
   error: string | null;
   skipReason: string | null;
   risk: Risk | null;
