@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'AI PR Review Assistant',
+  title: { default: 'AI PR Review Assistant', template: '%s · AI PR Review Assistant' },
   description: 'Automated pull request reviews with a real-time dashboard.',
 };
 
@@ -16,7 +16,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

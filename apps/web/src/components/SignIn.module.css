@@ -1,0 +1,82 @@
+.page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.card {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  max-width: 520px;
+  padding: 28px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.mark {
+  color: var(--accent);
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.lead {
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.points {
+  display: grid;
+  gap: 10px;
+}
+
+.points li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.notice {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--medium-bg);
+  color: var(--medium-fg);
+}
+
+.cta {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.fine {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 36px 40px;
+  }
+
+  .title {
+    font-size: 30px;
+  }
+}

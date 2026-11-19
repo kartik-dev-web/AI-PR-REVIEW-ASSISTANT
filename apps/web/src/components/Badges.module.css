@@ -1,0 +1,59 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.low,
+.completed {
+  background: var(--low-bg);
+  color: var(--low-fg);
+}
+
+.medium,
+.retrying {
+  background: var(--medium-bg);
+  color: var(--medium-fg);
+}
+
+.high,
+.failed {
+  background: var(--high-bg);
+  color: var(--high-fg);
+}
+
+.processing {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.queued,
+.skipped {
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+/* A pulsing dot shows that something is happening right now. */
+.pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentcolor;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}

@@ -1,0 +1,145 @@
+.row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 16px;
+  padding: 14px 16px;
+}
+
+.title {
+  min-width: 0;
+}
+
+.heading {
+  font-size: 15.5px;
+  font-weight: 620;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.heading a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.heading a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.meta {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.score {
+  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.score small {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.toggle {
+  justify-self: start;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 16px 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--high-bg);
+  color: var(--high-fg);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.noticeRetry {
+  background: var(--medium-bg);
+  color: var(--medium-fg);
+}
+
+.noticeText {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.retryError {
+  flex-basis: 100%;
+  font-weight: 600;
+}
+
+@media (max-width: 899px) {
+  .noResult {
+    display: none;
+  }
+}
+
+/* From a tablet upwards each fact gets a fixed column, so the badges, scores
+   and times of different rows line up like a table. */
+@media (min-width: 900px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+  }
+
+  .facts {
+    flex-wrap: nowrap;
+    gap: 0 12px;
+  }
+
+  .facts > * {
+    flex: none;
+  }
+
+  .factStatus {
+    width: 96px;
+  }
+
+  .factRisk {
+    width: 104px;
+  }
+
+  .factScore {
+    width: 62px;
+    text-align: right;
+  }
+
+  .factIssues {
+    width: 66px;
+  }
+
+  .factTime {
+    width: 108px;
+    white-space: nowrap;
+  }
+
+  .toggle {
+    justify-self: end;
+    min-width: 96px;
+  }
+}
