@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LlmOutputError, PermanentReviewError } from '../../src/errors/review-errors.js';
+import {
+  LlmOutputError,
+  LlmQuotaError,
+  PermanentReviewError,
+} from '../../src/errors/review-errors.js';
 import { createOpenAiCompatibleClient } from '../../src/integrations/llm/openai-compatible.js';
 
 const CONFIG = {
@@ -81,6 +85,15 @@ describe('createOpenAiCompatibleClient', () => {
 
     await expect(failure).rejects.toThrow(/LLM request failed/);
     await expect(failure).rejects.not.toBeInstanceOf(PermanentReviewError);
+  });
+
+  it('recognises a used-up daily quota even when it is far down a long error body', async () => {
+    // The quota detail comes after a long preamble, so the whole body has to be read.
+    stubFetch(`${'Please check your plan. '.repeat(40)}Requests per day limit exceeded.`, 429);
+
+    await expect(createOpenAiCompatibleClient(CONFIG).complete(REQUEST)).rejects.toBeInstanceOf(
+      LlmQuotaError,
+    );
   });
 
   it('fails with an output error when the reply has no message text', async () => {
