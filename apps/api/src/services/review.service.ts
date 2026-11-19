@@ -19,6 +19,7 @@ import {
 import { formatReviewComment, upsertSummaryComment } from './comment.service.js';
 import { prepareDiff, renderDiff } from './diff.service.js';
 import { analyzeDiff } from './llm.service.js';
+import { announceReview } from './review-events.service.js';
 import { redactSecrets } from './secrets.service.js';
 
 export interface ReviewServiceDeps {
@@ -79,6 +80,7 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
     }
 
     await markProcessing(review.id);
+    await announceReview(review.id);
     const ref: PullRequestRef = {
       installationId: review.installationId,
       repoFullName: review.repoFullName,
@@ -92,6 +94,7 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
       const outcome = await analyze(review, ref);
       if (typeof outcome === 'string') {
         await markSkipped(review.id, outcome);
+        await announceReview(review.id);
         log.info({ reason: outcome }, 'Review skipped');
         return 'skipped';
       }
@@ -103,6 +106,7 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
     const body = formatReviewComment(analysis, review.headSha);
     const commentId = await upsertSummaryComment(github, ref, body, knownCommentId);
     await markCompleted(review.id, commentId);
+    await announceReview(review.id);
 
     log.info({ commentId, issues: analysis.result.issues.length }, 'Review completed');
     return 'completed';
@@ -116,6 +120,7 @@ export function createReviewService({ github, llm }: ReviewServiceDeps) {
     const message = describeError(error);
     if (willRetry) await markRetrying(reviewId, message);
     else await markFailed(reviewId, message);
+    await announceReview(reviewId);
   }
 
   return { processReview, recordFailure };

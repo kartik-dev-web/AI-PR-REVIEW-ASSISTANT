@@ -1,12 +1,13 @@
 // Webhook to queue to worker to PR comment, against real MongoDB and Redis
 // with GitHub and the LLM faked.
 import type { Worker } from 'bullmq';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../helpers/api.js';
 import { PermanentReviewError } from '../../src/errors/review-errors.js';
 import type { GithubClient } from '../../src/integrations/github.js';
 import type { LlmClient } from '../../src/integrations/llm/types.js';
 import { logger } from '../../src/lib/logger.js';
+import { reviewEvents } from '../../src/lib/review-events.js';
 import { startReviewWorker } from '../../src/queue/review.worker.js';
 import { SUMMARY_MARKER } from '../../src/services/comment.service.js';
 import { createReviewService } from '../../src/services/review.service.js';
@@ -21,6 +22,7 @@ import { deliverWebhook, pullRequestEvent } from '../helpers/github-webhook.js';
 
 const app = createTestApp();
 let worker: Worker | undefined;
+const stops: (() => void)[] = [];
 
 function runWorker(github: GithubClient, llm: LlmClient): void {
   worker = startReviewWorker(createReviewService({ github, llm }));
@@ -37,6 +39,73 @@ function pushedEvent(sha: string) {
 afterEach(async () => {
   await worker?.close();
   worker = undefined;
+  for (const stop of stops.splice(0)) stop();
+  vi.restoreAllMocks();
+});
+
+// Collects the status of every live update published while a test runs.
+async function recordStatuses(): Promise<string[]> {
+  const statuses: string[] = [];
+  stops.push(await reviewEvents.subscribe((item) => statuses.push(item.status)));
+  return statuses;
+}
+
+describe('live updates', () => {
+  it('announces each step of a review so dashboards can follow along', async () => {
+    const statuses = await recordStatuses();
+    runWorker(createFakeGithub().client, createFakeLlm());
+
+    await deliverWebhook(app, pullRequestEvent());
+    await waitForReview({ headSha: DEFAULT_SHA }, 'completed');
+
+    await vi.waitFor(() => {
+      expect(statuses).toEqual(['queued', 'processing', 'completed']);
+    });
+  });
+
+  it('announces a skipped review', async () => {
+    const statuses = await recordStatuses();
+    runWorker(createFakeGithub({ state: 'closed' }).client, createFakeLlm());
+
+    await deliverWebhook(app, pullRequestEvent());
+    await waitForReview({ headSha: DEFAULT_SHA }, 'skipped');
+
+    await vi.waitFor(() => {
+      expect(statuses).toEqual(['queued', 'processing', 'skipped']);
+    });
+  });
+
+  it('announces a retry as queued again and a final failure as failed', async () => {
+    const statuses = await recordStatuses();
+    const llm = createFakeLlm();
+    llm.complete.mockRejectedValue(new Error('LLM request failed (503): overloaded'));
+    runWorker(createFakeGithub().client, llm);
+
+    await deliverWebhook(app, pullRequestEvent());
+    await waitForReview({ headSha: DEFAULT_SHA }, 'failed');
+
+    await vi.waitFor(() => {
+      expect(statuses).toEqual([
+        'queued',
+        'processing',
+        'queued',
+        'processing',
+        'queued',
+        'processing',
+        'failed',
+      ]);
+    });
+  });
+
+  it('keeps working when announcing fails', async () => {
+    vi.spyOn(reviewEvents, 'publish').mockRejectedValue(new Error('Redis is down'));
+    runWorker(createFakeGithub().client, createFakeLlm());
+
+    await deliverWebhook(app, pullRequestEvent());
+
+    const review = await waitForReview({ headSha: DEFAULT_SHA }, 'completed');
+    expect(review.attempts).toBe(1);
+  });
 });
 
 describe('review flow', () => {

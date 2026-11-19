@@ -5,6 +5,7 @@ import { enqueueReview } from '../queue/review.queue.js';
 import { findOrCreateReview, setPrState } from '../repositories/review.repository.js';
 import { claimDelivery, releaseDelivery } from '../repositories/webhook-delivery.repository.js';
 import { type PullRequestEvent, pullRequestEventSchema } from '../schemas/github-webhook.schema.js';
+import { announceReview } from './review-events.service.js';
 
 export type WebhookOutcome = 'queued' | 'duplicate' | 'ignored' | 'pr_closed';
 
@@ -65,5 +66,6 @@ async function handlePullRequestEvent(event: PullRequestEvent): Promise<WebhookO
   if (review.status !== 'queued') return 'duplicate';
 
   await enqueueReview(review.id);
+  await announceReview(review.id);
   return 'queued';
 }
