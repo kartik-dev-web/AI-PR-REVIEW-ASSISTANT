@@ -12,6 +12,10 @@ export interface EvaluationOptions extends RunOptions {
   delayMs: number;
   // Called as each case finishes, so a long run shows progress.
   onOutcome?: (outcome: CaseOutcome, index: number, total: number) => void;
+  // Called with the report as it stands after every case. Runs are slow and
+  // spend scarce quota, so a caller can save it and lose nothing if the run is
+  // interrupted; the cases not reached yet are listed as not run.
+  onSnapshot?: (report: Report) => void;
 }
 
 export async function runEvaluation(
@@ -21,7 +25,17 @@ export async function runEvaluation(
 ): Promise<Report> {
   const startedAt = new Date();
   const outcomes: CaseOutcome[] = [];
-  let notRun: string[] = [];
+
+  const snapshot = (notRun: string[]): Report => ({
+    model: options.model,
+    startedAt: startedAt.toISOString(),
+    durationMs: Date.now() - startedAt.getTime(),
+    cases: [...outcomes],
+    notRun,
+    summary: summarize(outcomes, notRun.length),
+  });
+  const remainingAfter = (index: number): string[] =>
+    cases.slice(index + 1).map((remaining) => remaining.id);
 
   for (const [index, evalCase] of cases.entries()) {
     if (index > 0) await options.sleep(options.delayMs);
@@ -32,17 +46,12 @@ export async function runEvaluation(
     // Every later case would fail the same way and cost minutes of retries, so
     // the run stops and says what is left.
     if (outcome.quotaExhausted) {
-      notRun = cases.slice(index + 1).map((remaining) => remaining.id);
-      break;
+      const stopped = snapshot(remainingAfter(index));
+      options.onSnapshot?.(stopped);
+      return stopped;
     }
+    options.onSnapshot?.(snapshot(remainingAfter(index)));
   }
 
-  return {
-    model: options.model,
-    startedAt: startedAt.toISOString(),
-    durationMs: Date.now() - startedAt.getTime(),
-    cases: outcomes,
-    notRun,
-    summary: summarize(outcomes, notRun.length),
-  };
+  return snapshot([]);
 }

@@ -17,6 +17,9 @@ interface Config {
   baseUrl: string;
   apiKey: string;
   model: string;
+  // Longer than the worker's limit for callers that can afford to wait, such as
+  // the evaluation script measuring a slow model.
+  timeoutMs?: number;
 }
 
 export function createOpenAiCompatibleClient(config: Config): LlmClient {
@@ -37,7 +40,7 @@ export function createOpenAiCompatibleClient(config: Config): LlmClient {
             { role: 'user', content: user },
           ],
         }),
-        signal: AbortSignal.timeout(LLM_TIMEOUT_MS),
+        signal: AbortSignal.timeout(config.timeoutMs ?? LLM_TIMEOUT_MS),
       });
 
       if (!response.ok) {

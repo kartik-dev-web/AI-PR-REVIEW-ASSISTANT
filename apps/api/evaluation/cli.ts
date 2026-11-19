@@ -1,7 +1,8 @@
 // Entry point of `npm run evaluate`: loads the cases, runs them through the
 // real review pipeline against the configured model, and prints the report.
-// With --rescore it only re-reads a saved report and makes no requests.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+// With --rescore it only re-reads saved reports and makes no requests.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseLlmEnv } from '../src/config/env.js';
@@ -9,7 +10,7 @@ import { createOpenAiCompatibleClient } from '../src/integrations/llm/openai-com
 import { loadCases } from './load-cases.js';
 import { type Options, parseOptions, USAGE } from './options.js';
 import { formatReport } from './report.js';
-import { parseReport, rescoreReport } from './rescore.js';
+import { parseReport, rescoreReports } from './rescore.js';
 import { runEvaluation } from './run-evaluation.js';
 import type { CaseOutcome, EvalCase, Report } from './types.js';
 
@@ -18,6 +19,12 @@ const CASES_DIR = fileURLToPath(new URL('./cases', import.meta.url));
 // call gets one more try, not several.
 const MAX_ATTEMPTS = 2;
 const RETRY_BASE_MS = 10_000;
+// The worker gives up on a model after 90 seconds, but a free-tier Flash model
+// can take longer than that under load, and a timed-out case measures nothing.
+const REQUEST_TIMEOUT_MS = 240_000;
+// Long runs are slow, so a failure says why as soon as it happens instead of
+// leaving that to the final report.
+const MAX_REASON_CHARS = 160;
 
 const print = (text: string): void => {
   process.stdout.write(`${text}\n`);
@@ -29,8 +36,16 @@ const sleep = (ms: number): Promise<void> =>
   });
 
 function progressLine(outcome: CaseOutcome, index: number, total: number): string {
-  const status = outcome.error === null ? `risk ${outcome.risk ?? '-'}` : 'not scored';
+  const status =
+    outcome.error === null
+      ? `risk ${outcome.risk ?? '-'}`
+      : `not scored (${outcome.error.replace(/\s+/g, ' ').slice(0, MAX_REASON_CHARS)})`;
   return `[${index + 1}/${total}] ${outcome.id}: ${status}`;
+}
+
+function saveReport(file: string, report: Report): void {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
 }
 
 function selectCases(all: EvalCase[], only: string[]): EvalCase[] {
@@ -52,6 +67,7 @@ async function runAgainstModel(options: Options, all: EvalCase[]): Promise<Repor
       baseUrl: env.LLM_BASE_URL,
       apiKey: env.LLM_API_KEY,
       model: env.LLM_MODEL,
+      timeoutMs: REQUEST_TIMEOUT_MS,
     }),
     cases,
     {
@@ -63,13 +79,20 @@ async function runAgainstModel(options: Options, all: EvalCase[]): Promise<Repor
       onOutcome: (outcome, index, total) => {
         print(progressLine(outcome, index, total));
       },
+      // Saved after every case: a run is slow and its quota hard to get back.
+      onSnapshot: (snapshot) => {
+        if (options.out) saveReport(options.out, snapshot);
+      },
     },
   );
 }
 
-async function rescoreSavedReport(file: string, all: EvalCase[]): Promise<Report> {
-  print(`Scoring ${file} again against the current labels. No requests are made.`);
-  return rescoreReport(parseReport(JSON.parse(await readFile(file, 'utf8'))), all);
+async function rescoreSavedReports(files: string[], all: EvalCase[]): Promise<Report> {
+  print(`Scoring ${files.join(', ')} again against the current labels. No requests are made.`);
+  const reports = await Promise.all(
+    files.map(async (file) => parseReport(JSON.parse(await readFile(file, 'utf8')))),
+  );
+  return rescoreReports(reports, all);
 }
 
 async function main(): Promise<void> {
@@ -80,14 +103,14 @@ async function main(): Promise<void> {
   }
 
   const all = await loadCases(CASES_DIR);
-  const report = options.rescore
-    ? await rescoreSavedReport(options.rescore, all)
-    : await runAgainstModel(options, all);
+  const report =
+    options.rescore.length > 0
+      ? await rescoreSavedReports(options.rescore, all)
+      : await runAgainstModel(options, all);
 
   print(`\n${formatReport(report)}`);
   if (options.out) {
-    await mkdir(dirname(options.out), { recursive: true });
-    await writeFile(options.out, `${JSON.stringify(report, null, 2)}\n`);
+    saveReport(options.out, report);
     print(`Full report written to ${options.out}`);
   }
 

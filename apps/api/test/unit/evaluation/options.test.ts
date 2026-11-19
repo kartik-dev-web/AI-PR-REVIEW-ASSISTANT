@@ -7,7 +7,7 @@ describe('parseOptions', () => {
       only: [],
       delayMs: 7_000,
       out: null,
-      rescore: null,
+      rescore: [],
       help: false,
     });
   });
@@ -32,7 +32,11 @@ describe('parseOptions', () => {
   });
 
   it('takes a saved report to score again', () => {
-    expect(parseOptions(['--rescore', 'results/run.json']).rescore).toBe('results/run.json');
+    expect(parseOptions(['--rescore', 'results/run.json']).rescore).toEqual(['results/run.json']);
+  });
+
+  it('takes several saved reports to combine', () => {
+    expect(parseOptions(['--rescore', 'a.json, b.json']).rescore).toEqual(['a.json', 'b.json']);
   });
 
   it('refuses to score a saved report for only some cases', () => {

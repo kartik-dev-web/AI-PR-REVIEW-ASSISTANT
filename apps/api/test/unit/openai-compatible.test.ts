@@ -87,6 +87,23 @@ describe('createOpenAiCompatibleClient', () => {
     await expect(failure).rejects.not.toBeInstanceOf(PermanentReviewError);
   });
 
+  describe('the time it waits for an answer', () => {
+    const waitedFor = async (config: typeof CONFIG & { timeoutMs?: number }) => {
+      stubFetch({ choices: [{ message: { content: 'x' } }] });
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      await createOpenAiCompatibleClient(config).complete(REQUEST);
+      return timeout.mock.calls[0]?.[0];
+    };
+
+    it('is the worker limit unless told otherwise', async () => {
+      expect(await waitedFor(CONFIG)).toBe(90_000);
+    });
+
+    it('can be made longer for a caller that is willing to wait', async () => {
+      expect(await waitedFor({ ...CONFIG, timeoutMs: 240_000 })).toBe(240_000);
+    });
+  });
+
   it('recognises a used-up daily quota even when it is far down a long error body', async () => {
     // The quota detail comes after a long preamble, so the whole body has to be read.
     stubFetch(`${'Please check your plan. '.repeat(40)}Requests per day limit exceeded.`, 429);

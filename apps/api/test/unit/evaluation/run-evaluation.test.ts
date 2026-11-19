@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { runEvaluation } from '../../../evaluation/run-evaluation.js';
 import { LlmQuotaError } from '../../../src/errors/review-errors.js';
-import type { CaseOutcome } from '../../../evaluation/types.js';
+import type { CaseOutcome, Report } from '../../../evaluation/types.js';
 import { evalCase, reviewJson, scriptedLlm } from '../../helpers/evaluation.js';
 
 const options = (overrides = {}) => ({
@@ -92,6 +92,41 @@ describe('runEvaluation', () => {
       );
 
       expect(report.notRun).toEqual([]);
+    });
+  });
+
+  describe('snapshots', () => {
+    it('hands over the report after every case, with the cases still to come listed as not run', async () => {
+      const snapshots: { done: string[]; notRun: string[] }[] = [];
+
+      await runEvaluation(scriptedLlm(reviewJson(), reviewJson(), reviewJson()), cases(), {
+        ...options(),
+        onSnapshot: (report) => {
+          snapshots.push({ done: report.cases.map((c) => c.id), notRun: report.notRun });
+        },
+      });
+
+      expect(snapshots).toEqual([
+        { done: ['one'], notRun: ['two', 'three'] },
+        { done: ['one', 'two'], notRun: ['three'] },
+        { done: ['one', 'two', 'three'], notRun: [] },
+      ]);
+    });
+
+    it('hands over the report when the quota stops the run, and it is the one returned', async () => {
+      const snapshots: Report[] = [];
+
+      const report = await runEvaluation(
+        scriptedLlm(reviewJson(), new LlmQuotaError('The LLM daily request quota is used up')),
+        cases(),
+        {
+          ...options(),
+          onSnapshot: (snapshot) => snapshots.push(snapshot),
+        },
+      );
+
+      expect(snapshots.at(-1)).toBe(report);
+      expect(report.notRun).toEqual(['three']);
     });
   });
 

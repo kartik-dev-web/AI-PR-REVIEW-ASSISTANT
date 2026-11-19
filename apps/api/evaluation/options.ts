@@ -7,8 +7,8 @@ export interface Options {
   delayMs: number;
   // Where to write the JSON report, if anywhere.
   out: string | null;
-  // A saved report to score again instead of running the model.
-  rescore: string | null;
+  // Saved reports to score again, combined, instead of running the model.
+  rescore: string[];
   help: boolean;
 }
 
@@ -24,10 +24,17 @@ Options:
   --only <ids>      Run only these cases (comma separated).
   --delay-ms <ms>   Pause between cases to respect rate limits (default ${DEFAULT_DELAY_MS}).
   --out <file>      Also write the full report as JSON.
-  --rescore <file>  Score a saved JSON report again against the current labels.
+  --rescore <files> Score saved JSON reports (comma separated) again against the
+                    current labels, combining runs that covered different cases.
                     Makes no requests, so it costs no quota.
   --help            Show this message.
 `;
+
+const splitList = (value: string | undefined): string[] =>
+  value
+    ?.split(',')
+    .map((item) => item.trim())
+    .filter(Boolean) ?? [];
 
 export function parseOptions(argv: string[]): Options {
   const { values } = parseArgs({
@@ -52,14 +59,10 @@ export function parseOptions(argv: string[]): Options {
   }
 
   return {
-    only:
-      values.only
-        ?.split(',')
-        .map((id) => id.trim())
-        .filter(Boolean) ?? [],
+    only: splitList(values.only),
     delayMs: delay,
     out: values.out ?? null,
-    rescore: values.rescore ?? null,
+    rescore: splitList(values.rescore),
     help: values.help ?? false,
   };
 }
