@@ -37,6 +37,15 @@ npm run typecheck
 npm test
 ```
 
+## Changing how reviews are made
+
+The unit tests cannot tell whether a different prompt, diff filter or model
+reviews better. Before and after such a change, run `npm run evaluate` and
+compare the numbers (see
+[apps/api/evaluation/README.md](apps/api/evaluation/README.md)). A free LLM tier
+allows few requests a day, so save the report with `--out` and use `--rescore`
+to score it again after changing labels or matching rules.
+
 ## Code conventions
 
 - TypeScript is strict; do not use `any`.
