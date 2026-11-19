@@ -1,0 +1,13 @@
+diff --git a/src/routes/accounts.ts b/src/routes/accounts.ts
+index bbd10aa..18c952f 100644
+--- a/src/routes/accounts.ts
++++ b/src/routes/accounts.ts
+@@ -12,3 +12,8 @@ accountsRouter.get('/:id', requireLogin, async (req, res) => {
+   const account = await db.accounts.findOne({ id: req.params.id });
+   res.json(account);
+ });
++
++accountsRouter.delete('/:id', requireLogin, async (req, res) => {
++  await db.accounts.deleteOne({ id: req.params.id });
++  res.status(204).end();
++});

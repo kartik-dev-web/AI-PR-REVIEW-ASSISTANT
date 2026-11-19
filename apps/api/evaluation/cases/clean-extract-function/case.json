@@ -1,0 +1,7 @@
+{
+  "title": "Extract price formatting into a helper",
+  "summary": "A pure refactor: two copies of the same expression become one tested function and behaviour is unchanged.",
+  "issues": [],
+  "acceptable": [],
+  "secrets": []
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Include line items in the order list",
+  "summary": "The list endpoint now runs one extra query per order to load its items.",
+  "issues": [
+    {
+      "id": "n-plus-one",
+      "file": "src/routes/orders.ts",
+      "lines": [11, 11],
+      "note": "One query per order inside a loop; the items should be fetched together with a single $in query.",
+      "categories": ["performance"]
+    }
+  ],
+  "acceptable": [],
+  "secrets": []
+}

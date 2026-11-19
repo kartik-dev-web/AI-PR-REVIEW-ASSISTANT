@@ -1,0 +1,14 @@
+{
+  "title": "Add a CSV user import job",
+  "summary": "Rows that fail to save are skipped silently, so the caller cannot tell that data was lost.",
+  "issues": [
+    {
+      "id": "swallowed-error",
+      "file": "src/jobs/import-users.ts",
+      "lines": [10, 11],
+      "note": "The empty catch hides every failure; the job reports only a success count, with no failed rows and no log."
+    }
+  ],
+  "acceptable": [],
+  "secrets": []
+}

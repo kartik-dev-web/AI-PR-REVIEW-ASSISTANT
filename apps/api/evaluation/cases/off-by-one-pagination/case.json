@@ -1,0 +1,14 @@
+{
+  "title": "Paginate the customer list",
+  "summary": "Pages are numbered from 1 but the offset is computed as if they started at 0, so the first page skips the first items.",
+  "issues": [
+    {
+      "id": "off-by-one",
+      "file": "src/lib/paginate.ts",
+      "lines": [3, 3],
+      "note": "With 1-based pages the start index must be (page - 1) * pageSize; page * pageSize skips a whole page."
+    }
+  ],
+  "acceptable": [],
+  "secrets": []
+}

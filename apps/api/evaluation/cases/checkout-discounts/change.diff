@@ -1,0 +1,17 @@
+diff --git a/src/services/checkout.ts b/src/services/checkout.ts
+new file mode 100644
+index 0000000..21a5b8a
+--- /dev/null
++++ b/src/services/checkout.ts
+@@ -0,0 +1,11 @@
++import type { Cart } from '../types.js';
++
++export function discountAmount(subtotal: number, discountPercent: number): number {
++  return subtotal * (discountPercent / 100);
++}
++
++// Totals are shown to customers and sent to the payment provider.
++export function orderTotal(cart: Cart, discountPercent: number): number {
++  const subtotal = cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
++  return subtotal - discountAmount(subtotal, discountPercent);
++}

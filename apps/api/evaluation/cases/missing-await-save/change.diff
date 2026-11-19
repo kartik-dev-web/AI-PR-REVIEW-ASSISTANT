@@ -1,0 +1,21 @@
+diff --git a/src/services/orders.ts b/src/services/orders.ts
+index acaf155..6480952 100644
+--- a/src/services/orders.ts
++++ b/src/services/orders.ts
+@@ -1,8 +1,13 @@
+-import type { Order, NewOrder, OrderRepository } from '../types.js';
++import type { Mailer, Order, NewOrder, OrderRepository } from '../types.js';
+ import { buildOrder } from './build-order.js';
+ 
+-export async function placeOrder(repo: OrderRepository, input: NewOrder): Promise<Order> {
++export async function placeOrder(
++  repo: OrderRepository,
++  mailer: Mailer,
++  input: NewOrder,
++): Promise<Order> {
+   const order = buildOrder(input);
+-  await repo.save(order);
++  repo.save(order);
++  await mailer.send(order.customerEmail, `Order ${order.id} is confirmed`);
+   return order;
+ }

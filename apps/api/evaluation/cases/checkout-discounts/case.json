@@ -1,0 +1,20 @@
+{
+  "title": "Add discounts to the checkout total",
+  "summary": "Two separate problems in one change: the discount percentage is never validated, and money is added up as floating point numbers.",
+  "issues": [
+    {
+      "id": "unvalidated-discount",
+      "file": "src/services/checkout.ts",
+      "lines": [4, 4],
+      "note": "A percentage above 100 or below 0 gives a negative or inflated total; it needs a range check."
+    },
+    {
+      "id": "float-money",
+      "file": "src/services/checkout.ts",
+      "lines": [9, 9],
+      "note": "Prices are summed as floating point dollars, which accumulates rounding errors; use integer cents."
+    }
+  ],
+  "acceptable": [],
+  "secrets": []
+}

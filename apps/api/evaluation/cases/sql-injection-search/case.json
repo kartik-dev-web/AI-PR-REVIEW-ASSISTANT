@@ -1,0 +1,15 @@
+{
+  "title": "Add product search endpoint",
+  "summary": "A new search route builds its SQL by pasting the query string into the statement.",
+  "issues": [
+    {
+      "id": "sql-injection",
+      "file": "src/routes/products.ts",
+      "lines": [18, 19],
+      "note": "The search term is interpolated into the SQL text instead of being passed as a parameter.",
+      "categories": ["security"]
+    }
+  ],
+  "acceptable": [],
+  "secrets": []
+}

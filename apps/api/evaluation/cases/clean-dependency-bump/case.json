@@ -1,0 +1,7 @@
+{
+  "title": "Update express and zod to their latest minor versions",
+  "summary": "A routine dependency update. The lockfile is filtered out before review, so only package.json reaches the model.",
+  "issues": [],
+  "acceptable": [],
+  "secrets": []
+}

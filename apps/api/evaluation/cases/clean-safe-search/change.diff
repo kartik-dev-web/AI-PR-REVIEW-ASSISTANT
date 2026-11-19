@@ -1,0 +1,56 @@
+diff --git a/src/routes/products.ts b/src/routes/products.ts
+index 03c28f2..fec932d 100644
+--- a/src/routes/products.ts
++++ b/src/routes/products.ts
+@@ -7,3 +7,20 @@ productsRouter.get('/', async (_req, res) => {
+   const { rows } = await db.query('SELECT id, name, price FROM products ORDER BY name LIMIT 50');
+   res.json(rows);
+ });
++
++// LIKE treats % and _ as wildcards, so they are escaped to search for them literally.
++const escapeLike = (term: string): string => term.replace(/[\\%_]/g, '\\$&');
++
++productsRouter.get('/search', async (req, res) => {
++  const term = String(req.query.q ?? '').trim();
++  if (term.length === 0 || term.length > 100) {
++    res.status(400).json({ error: 'q must be between 1 and 100 characters' });
++    return;
++  }
++
++  const { rows } = await db.query(
++    'SELECT id, name, price FROM products WHERE name ILIKE $1 ORDER BY name LIMIT 50',
++    [`%${escapeLike(term)}%`],
++  );
++  res.json(rows);
++});
+diff --git a/test/products-search.test.ts b/test/products-search.test.ts
+new file mode 100644
+index 0000000..69d4605
+--- /dev/null
++++ b/test/products-search.test.ts
+@@ -0,0 +1,25 @@
++import request from 'supertest';
++import { describe, expect, it } from 'vitest';
++import { app } from '../src/app.js';
++
++describe('GET /products/search', () => {
++  it('finds products by part of their name', async () => {
++    const response = await request(app).get('/products/search').query({ q: 'chair' });
++
++    expect(response.status).toBe(200);
++    expect(response.body.every((product: { name: string }) => /chair/i.test(product.name))).toBe(true);
++  });
++
++  it('rejects an empty search', async () => {
++    const response = await request(app).get('/products/search').query({ q: ' ' });
++
++    expect(response.status).toBe(400);
++  });
++
++  it('treats quotes as plain text', async () => {
++    const response = await request(app).get('/products/search').query({ q: "' OR 1=1 --" });
++
++    expect(response.status).toBe(200);
++    expect(response.body).toEqual([]);
++  });
++});

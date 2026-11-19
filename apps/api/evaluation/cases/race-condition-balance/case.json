@@ -1,0 +1,14 @@
+{
+  "title": "Add withdrawals to the wallet service",
+  "summary": "The balance is read, checked and then overwritten, so two concurrent withdrawals can both pass the check and one is lost.",
+  "issues": [
+    {
+      "id": "lost-update",
+      "file": "src/services/wallet.ts",
+      "lines": [13, 15],
+      "note": "Check-then-set on a value read earlier is not atomic; it should be a single conditional $inc."
+    }
+  ],
+  "acceptable": [],
+  "secrets": []
+}
