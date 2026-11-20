@@ -37,6 +37,17 @@ npm run typecheck
 npm test
 ```
 
+CI also builds the two Docker images. If you change a Dockerfile, a workspace's
+dependencies or `next.config.ts`, build them yourself first (the commands are
+under Deployment in the README); the first build downloads every dependency and
+takes several minutes.
+
+## Recording decisions
+
+A change that reverses or adds to a choice recorded in
+[docs/decisions](docs/decisions) comes with a new record there. Keep it to a
+page: the situation, the decision, what it costs, and what else was considered.
+
 ## Changing how reviews are made
 
 The unit tests cannot tell whether a different prompt, diff filter or model
