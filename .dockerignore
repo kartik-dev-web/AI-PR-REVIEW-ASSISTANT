@@ -1,0 +1,22 @@
+# Keeps the build context small and keeps secrets out of every image layer.
+**/node_modules
+**/dist
+**/.next
+**/coverage
+.git
+.github
+.husky
+
+# Local configuration and credentials never go into an image.
+.env
+.env.*
+!.env.example
+**/*.pem
+
+# Tests, the evaluation set and docs are not needed to build or run anything.
+apps/api/test
+apps/api/evaluation
+apps/web/src/**/*.test.ts
+apps/web/src/**/*.test.tsx
+apps/web/src/test
+docs

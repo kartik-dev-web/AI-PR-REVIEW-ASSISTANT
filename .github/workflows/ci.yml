@@ -55,3 +55,18 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # The images are what gets deployed, so a Dockerfile that stops building
+  # should fail the pull request that broke it, not the next release.
+  images:
+    name: Build Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the API and worker image
+        run: docker build -f apps/api/Dockerfile -t pr-review-api .
+
+      - name: Build the dashboard image
+        run: docker build -f apps/web/Dockerfile -t pr-review-web .
