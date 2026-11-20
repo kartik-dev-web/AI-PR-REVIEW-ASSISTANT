@@ -1,10 +1,20 @@
-# Local development dependencies only. The API and dashboard run on the host
-# (npm run dev) so code changes reload without rebuilding images.
+# By default this starts only what the code needs and cannot run itself: Redis
+# and MongoDB. The API, worker and dashboard then run on the host
+# (npm run dev), so code changes reload without rebuilding images.
+#
+# Every port is published on 127.0.0.1 only. Redis and MongoDB have no password
+# here, and on a server a reverse proxy on the same machine is what should be
+# reachable from outside (see Deployment in the README).
+#
+# The `app` profile adds the three application containers, built from the same
+# Dockerfiles that production uses, to try the images on your own machine:
+#
+#   docker compose --profile app up --build
 services:
   redis:
     image: redis:8-alpine
     ports:
-      - '6379:6379'
+      - '127.0.0.1:6379:6379'
     # BullMQ requires that Redis never evicts keys, otherwise jobs can vanish.
     command: ['redis-server', '--maxmemory-policy', 'noeviction']
     healthcheck:
@@ -16,7 +26,7 @@ services:
   mongo:
     image: mongo:8
     ports:
-      - '27017:27017'
+      - '127.0.0.1:27017:27017'
     volumes:
       - mongo-data:/data/db
     healthcheck:
@@ -24,6 +34,71 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    # Secrets and API keys come from .env, as in development. Values under
+    # `environment` win, so the host addresses in .env are replaced by the
+    # service names the containers can reach.
+    env_file: .env
+    environment: &app-environment
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/pr-review
+      REDIS_URL: redis://redis:6379
+      WEB_URL: ${WEB_URL:-http://localhost:3000}
+    ports:
+      - '127.0.0.1:${API_PORT:-4000}:4000'
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:4000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ['node', 'apps/api/dist/worker.js']
+    env_file: .env
+    environment:
+      <<: *app-environment
+      # The worker signs in as the GitHub App with this key. Only the worker
+      # reads the file; the API just needs the variable to be set.
+      GITHUB_APP_PRIVATE_KEY_PATH: /run/secrets/github-app.pem
+    volumes:
+      - ${GITHUB_APP_PRIVATE_KEY_PATH:-/dev/null}:/run/secrets/github-app.pem:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+
+  web:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Baked into the image: see the comment in apps/web/Dockerfile.
+        API_URL: http://api:4000
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   mongo-data:
