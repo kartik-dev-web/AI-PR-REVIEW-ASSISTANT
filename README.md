@@ -1,5 +1,7 @@
 # AI PR Review Assistant
 
+[![CI](https://github.com/kartik-dev-web/AI-PR-REVIEW-ASSISTANT/actions/workflows/ci.yml/badge.svg)](https://github.com/kartik-dev-web/AI-PR-REVIEW-ASSISTANT/actions/workflows/ci.yml)
+
 A GitHub App that reviews pull requests with a language model and shows the
 results in a live dashboard. Install it on a repository, open a pull request,
 and a few seconds later a single summary comment appears on it, with a risk
