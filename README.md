@@ -6,6 +6,8 @@ and a few seconds later a single summary comment appears on it, with a risk
 level, a score and the problems it found. The dashboard follows each review
 through the pipeline while it runs.
 
+![The signed-in dashboard: live pipeline and summary figures](docs/images/dashboard.png)
+
 ## The problem
 
 Review is slow and uneven. The first look at a pull request is usually
@@ -152,6 +154,10 @@ the required variables, even those only one of them uses.
 
 Open http://localhost:3000 and sign in with GitHub. You see the repositories
 where the GitHub App is installed and that you can access, and nothing else.
+
+![The sign-in page](docs/images/landing.png)
+
+![Score over time and the list of reviews](docs/images/review-detail.png)
 
 - **Live pipeline**: the review being worked on is drawn moving through the six
   steps a pull request takes (webhook, queue, diff, redact, model, comment),
